@@ -95,6 +95,15 @@ Single-student rules
    ``lock:``, ``out:`` or ``unavailable:``, as in the lockers tool). Same as the
    ``:locked:`` option; both can be used and are combined.
 
+``tag A:``
+   Desk numbers to give seat tag **A**, e.g. ``tag A: 1-6, 13``. Tags are the
+   letters ``A`` to ``F``; a desk has one tag, and a later line wins.
+
+``seat A:``
+   Students to seat at tag **A** desks, ``|``-separated, e.g.
+   ``seat A: Amy Ray | Ben Su``. Creates a ``SEAT_TAG`` rule for each. A
+   student gets one tag; a second ``seat`` line for them is skipped.
+
 Names are matched case-insensitively with spaces collapsed. A rule line with
 three or more names gets a group id (``"g"``), so it shows as one group in the
 Rules panel.
@@ -186,7 +195,10 @@ Reported as Sphinx warnings at the directive; the build continues:
 * a rule naming an unknown student, with the wrong number of names, or naming
   someone twice → that rule line is skipped;
 * a locked desk that is not a number or range, or is beyond the last desk →
-  that desk is skipped.
+  that desk is skipped;
+* a ``tag`` or ``seat`` line with a letter other than A–F → the line is
+  skipped; a tagged desk beyond the last desk is skipped; a ``seat`` line for a
+  tag no desk has gets a warning (the rule is kept, but can't be met).
 
 
 The ``seatingplan-print`` directive
@@ -289,6 +301,11 @@ table's position in that row.
        3 on neighbouring desks; 4 fill two adjacent blocks
      - Same table
 
+**Seat tags** are a unary constraint like front/back: a student with a
+``SEAT_TAG`` rule may only take desks whose tag matches, and is placed first
+(it is usually the tightest rule). Untagged students may still fill spare
+tagged desks.
+
 **Locked desks** take no student: they are left out of every ruled student's
 domain and skipped when the rest are filled in. An *empty seat* placeholder may
 use a locked desk, so a locked desk next to a student meets that rule.
@@ -336,6 +353,7 @@ Plan file and storage
                  "oneLine": true, "hideBadges": false, "limitWidth": false,
                  "teacherView": true, "rowControls": true},
      "locks": {"r:6,6,6,6,6": [3, 12], "t:4,4,4,4 / 4,4,4,4": [1]},
+     "deskTags": {"r:6,6,6,6,6": {"1": "A", "2": "A", "25": "B"}},
      "placement": [{"deskIndex": 0, "studentId": "student-13"},
                    {"deskIndex": null, "studentId": "student-20"}]
    }
@@ -348,9 +366,12 @@ Plan file and storage
 * ``locks`` holds locked desk numbers (1-based, as shown on the plan) for each
   layout: ``r:`` plus the rows for rows of desks, ``t:`` plus the tables. Files
   without ``locks`` leave the current locks as they are.
+* ``deskTags`` holds each layout's seat tags as ``{desk number: tag}``, keyed
+  like ``locks``. Files without it leave the current tags as they are.
 * Rule types: ``FRONT_ROW``, ``BACK_ROW``, ``SIT_LEFT``, ``SIT_RIGHT``,
-  ``EMPTY_SEAT`` (``student2Id`` null), ``PAIR`` and ``SEPARATE``. ``group``
-  groups rules in the Rules panel.
+  ``EMPTY_SEAT`` (``student2Id`` null), ``SEAT_TAG`` (``student2Id`` null, with
+  ``"tag": "A"``), ``PAIR`` and ``SEPARATE``. ``group`` groups rules in the
+  Rules panel.
   Groups are numbered (and coloured) in the order their first rule appears in
   ``rules``; editing a group in the Rules panel replaces its rules in place, so
   it keeps its number.
@@ -481,9 +502,11 @@ Other style hooks
 ~~~~~~~~~~~~~~~~~
 
 The root element also gets state classes: ``sp-compact``, ``sp-hide-badges``,
-``sp-teacher-view``, ``sp-hide-row-ctrl``, ``sp-projector`` and ``sp-lock-mode``
-(while **Lock** is on). Locked desks have ``sp-locked`` and a
-``.sp-locked-label``. Keep-together
+``sp-teacher-view``, ``sp-hide-row-ctrl``, ``sp-projector``, ``sp-lock-mode``
+(while **Lock** is on) and ``sp-tag-mode`` (while **Tag** is on). Locked desks
+have ``sp-locked`` and a ``.sp-locked-label``. Tagged desks have
+``data-tag="A"``, ``--sp-tag-fg`` / ``--sp-tag-bg`` and a ``.sp-tag-chip`` inside
+``.sp-desk-num``; the bar shown while tagging is ``.sp-tagbar``. Keep-together
 colours are set per card as ``--sp-grp-fg`` and ``--sp-grp-bg``. One-line names
 use ``--sp-desk-height-compact`` (default 48px) for the desk height.
 

@@ -51,6 +51,9 @@ RULE_TYPES = {
 }
 SINGLE_STUDENT_RULES = ("front", "back", "left", "right", "empty")
 # "locked: 3, 7, 12-14" - desks that are out of use (same idea as the lockers tool's "out:" line)
+# "tag A: 1-6, 9" tags desks; "seat A: Amy Ray | Ben Su" seats students at tag A desks
+TAG_LINE_RE = re.compile(r"^(tag|seat)\s+([^\s:]+)\s*:\s*(.+)$", re.IGNORECASE)
+SEAT_TAGS = ("A", "B", "C", "D", "E", "F")
 LOCKED_LINE_RE = re.compile(r"^(?:locked|lock|out|unavailable)\s*:\s*(.+)$", re.IGNORECASE)
 
 
@@ -310,9 +313,20 @@ class SeatingPlanDirective(SphinxDirective):
 
         locked_specs = [self.options["locked"]] if self.options.get("locked") else []
         rule_lines = []
+        tag_specs, seat_lines = [], []
         for line in self.content:
             line = line.strip()
             if not line or line.startswith("#"):
+                continue
+            match = TAG_LINE_RE.match(line)
+            if match:
+                kind, tag, body = match.group(1).lower(), match.group(2).upper(), match.group(3)
+                if tag not in SEAT_TAGS:
+                    self._warn("'%s %s:' line skipped: tags are the letters A to F." % (kind, match.group(2)))
+                elif kind == "tag":
+                    tag_specs.append((tag, body))
+                else:
+                    seat_lines.append((tag, body))
                 continue
             match = LOCKED_LINE_RE.match(line)
             if match:
@@ -351,6 +365,17 @@ class SeatingPlanDirective(SphinxDirective):
             return idx
 
         rules = []
+        seated_tag = {}
+        for tag, body in seat_lines:
+            for name in [n.strip() for n in body.split("|") if n.strip()]:
+                a = find(name, "seat %s" % tag)
+                if a is None:
+                    continue
+                if a in seated_tag:
+                    self._warn("'seat %s:' skipped for %r: already given tag %s." % (tag, name, seated_tag[a]))
+                    continue
+                seated_tag[a] = tag
+                rules.append({"type": "SEAT_TAG", "a": a, "b": None, "tag": tag})
         for kind, body in rule_lines:
             if kind in SINGLE_STUDENT_RULES:
                 a = find(body, kind)
@@ -402,6 +427,25 @@ class SeatingPlanDirective(SphinxDirective):
                        % ("s" if len(too_big) > 1 else "", ", ".join(map(str, too_big)), seat_count))
         locked = sorted(n for n in locked if n <= seat_count)
 
+        # seat tags: desk numbers per tag (a desk has one tag; a later line wins)
+        desk_tag = {}
+        for tag, spec in tag_specs:
+            nums, bad = _parse_desk_numbers(spec)
+            if bad:
+                self._warn("'tag %s:' skipped %s, which %s not a desk number or range like '1-6, 9'."
+                           % (tag, ", ".join(repr(b) for b in bad), "is" if len(bad) == 1 else "are"))
+            for n in nums:
+                if n > seat_count:
+                    self._warn("'tag %s:' desk %d ignored: this layout only has %d desks." % (tag, n, seat_count))
+                    continue
+                desk_tag[n] = tag
+        desk_tags = {}
+        for n, tag in sorted(desk_tag.items()):
+            desk_tags.setdefault(tag, []).append(n)
+        for tag in sorted(set(seated_tag.values()) - set(desk_tags)):
+            self._warn("students are given tag %s with 'seat %s:', but no desks have it; add a 'tag %s:' line."
+                       % (tag, tag, tag))
+
         node = seatingplan()
         node["config"] = {
             "id": storage_id,
@@ -412,6 +456,7 @@ class SeatingPlanDirective(SphinxDirective):
             "tables": tables,
             "tablesPerRow": per_row,
             "locked": locked,
+            "deskTags": desk_tags,
             "fill": self.options.get("fill", "first"),
             "sort": {
                 "none": "DEFAULT", "az": "AZ", "za": "ZA",

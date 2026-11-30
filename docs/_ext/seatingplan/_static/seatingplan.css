@@ -59,7 +59,8 @@
 
 /* Ensure checkbox label text is visible on dark backgrounds */
 /* the two button rows: a little tighter so each fits on one line on a laptop screen */
-.seatingplan .sp-toolbar-row:nth-child(-n+2) { gap: 6px; }
+.seatingplan .sp-toolbar-row:has(> .sp-btn) { gap: 5px; }
+.seatingplan .sp-toolbar-row:has(> .sp-btn) > .sp-btn { padding-left: 7px; padding-right: 7px; }
 .sp-toolbar-row--options {
   color: #f8fafc !important; /* Light text */
 }
@@ -501,3 +502,41 @@ html.sp-projector-open, html.sp-projector-open body { overflow: hidden; }
 .sp-btn-brown { background: #92400e; }   .sp-btn-brown:hover { background: #78350f; }
 /* while Lock Seats is on: darker brown with a light ring, so it is clearly pressed */
 .seatingplan .sp-btn-brown.sp-active { background: #5c2a0b; box-shadow: 0 0 0 2px #fbbf24; }
+
+/* ---- Seat tags ---- */
+.sp-btn-tag { background: #be185d; }   .sp-btn-tag:hover { background: #9d174d; }
+.seatingplan .sp-btn-tag.sp-active { background: #831843; box-shadow: 0 0 0 2px #fbbf24; }
+/* a tagged desk: coloured border and a chip with the tag letter beside the desk number */
+.seatingplan .sp-desk[data-tag] { border: 2px solid var(--sp-tag-fg); background: var(--sp-tag-bg); }
+.seatingplan .sp-tag-chip {
+    display: inline-block; margin-left: 3px; vertical-align: 1px; min-width: 15px; height: 15px; padding: 0 4px;
+    border-radius: 8px; background: var(--sp-tag-fg); color: #fff; font: 700 10px/15px system-ui, sans-serif;
+    text-align: center; box-sizing: border-box;
+}
+.seatingplan.sp-projector .sp-tag-chip { min-width: 20px; height: 20px; font-size: 13px; line-height: 20px; border-radius: 10px; }
+.seatingplan.sp-tag-mode .sp-desk { cursor: pointer; }
+.seatingplan.sp-tag-mode .sp-desk:hover { box-shadow: 0 0 0 3px #db2777; }
+.seatingplan.sp-tag-mode .sp-card { cursor: pointer; }
+/* the bar shown while tagging */
+.seatingplan .sp-tagbar {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 8px 14px;
+    background: #fdf2f8; border-bottom: 1px solid #fbcfe8; font-size: 13px; color: #831843;
+}
+.seatingplan .sp-tagbar[hidden] { display: none; }
+.seatingplan .sp-tagbar-label { font-weight: 600; }
+.seatingplan .sp-tagbar-hint { flex: 1 1 260px; color: #9d174d; font-size: 12.5px; }
+.seatingplan .sp-tagpick {
+    display: inline-flex; align-items: center; gap: 3px; height: 28px; min-width: 32px; padding: 0 8px;
+    border: 2px solid var(--sp-tag-fg, #94a3b8); border-radius: 6px; background: #fff; color: var(--sp-tag-fg, #475569);
+    font: 700 14px/1 inherit; font-family: inherit; cursor: pointer;
+}
+.seatingplan .sp-tagpick small { font-size: 10px; font-weight: 600; opacity: .8; }
+.seatingplan .sp-tagpick:hover { background: var(--sp-tag-bg, #f1f5f9); }
+.seatingplan .sp-tagpick.sp-active { background: var(--sp-tag-fg, #475569); color: #fff; box-shadow: 0 0 0 2px #fbbf24; }
+.seatingplan .sp-tagpick-off { font-size: 12px; }
+/* badge on the student's card, and the 🏷 button in Rules */
+.sp-badge-tag { background: var(--sp-tag-bg); color: var(--sp-tag-fg); border: 1px solid var(--sp-tag-fg); }
+.sp-rp-tb { min-width: 30px; }
+.sp-rp-rb.sp-rp-tb.sp-on { background: var(--sp-tag-bg); border: 2px solid var(--sp-tag-fg); color: var(--sp-tag-fg); }
+.sp-rp-rb.sp-rp-tb.sp-on:hover { filter: brightness(.95); background: var(--sp-tag-bg); }
+.sp-rp-tb-none { opacity: .45; }

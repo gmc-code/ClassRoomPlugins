@@ -902,6 +902,13 @@
     function tablesKey(rows) { return rows.map(function (r) { return r.join(','); }).join(' / '); }
     function tablesLabel(rows) { return tablesKey(rows).replace(/6w/g, '6'); }
 
+    /* Seat tags: desks can carry a tag A-F; a student with a SEAT_TAG rule sits at a desk with that tag. */
+    var TAGS = ['A', 'B', 'C', 'D', 'E', 'F'];
+    var TAG_COLOURS = {
+        A: { fg: '#be185d', bg: '#fce7f3' }, B: { fg: '#0369a1', bg: '#e0f2fe' }, C: { fg: '#15803d', bg: '#dcfce7' },
+        D: { fg: '#7e22ce', bg: '#f3e8ff' }, E: { fg: '#c2410c', bg: '#ffedd5' }, F: { fg: '#0f766e', bg: '#ccfbf1' }
+    };
+
     var OPPOSITE_PLACES = { FRONT_ROW: 'BACK_ROW', BACK_ROW: 'FRONT_ROW', SIT_LEFT: 'SIT_RIGHT', SIT_RIGHT: 'SIT_LEFT' };
     /* One colour per group (keep together and keep apart are numbered separately, as in the
        Rules panel). Avoids sky blue (plain desks), orange (keep apart) and red (rule broken). */
@@ -935,6 +942,11 @@
         '.sp-grid{display:flex;flex-direction:column;gap:12px}' +
         '.sp-row{display:grid;gap:10px}' +
         '.sp-gap{min-width:0}' +
+        '.sp-desk[data-tag]{border:2px solid var(--sp-tag-fg)}' +
+        '.sp-tag-chip{display:inline-block;margin-left:3px;vertical-align:1px;min-width:13px;height:13px;padding:0 3px;border-radius:7px;' +
+        'background:var(--sp-tag-fg);color:#fff;font:700 9px/13px sans-serif;text-align:center;box-sizing:border-box;' +
+        '-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
+        '.sp-badge-tag{border:1px solid var(--sp-tag-fg);color:var(--sp-tag-fg)}' +
         '.sp-desk.sp-locked{background:repeating-linear-gradient(45deg,#fff,#fff 5px,#ddd 5px,#ddd 10px);border-style:dashed}' +
         '.sp-locked-label{font-size:11px;font-style:italic;color:#444}' +
         '.sp-desk{border:1px solid #000;border-radius:5px;min-height:80px;box-sizing:border-box;padding:2px 0;position:relative;display:flex;align-items:center;justify-content:center;min-width:0;break-inside:avoid}' +
@@ -1168,7 +1180,7 @@
         function addVar(id, owner) {
             if (varIndex[id] != null) return;
             varIndex[id] = vars.length;
-            vars.push({ id: id, owner: owner || null, pos: [], rel: {}, deg: 0, prio: 7, sep: false });
+            vars.push({ id: id, owner: owner || null, pos: [], tags: [], rel: {}, deg: 0, prio: 7, sep: false });
         }
         function link(a, b, kind) {
             a.rel[b.id] = a.rel[b.id] || {};
@@ -1186,6 +1198,7 @@
 
         rules.forEach(function (r) {
             var a = vars[varIndex[r.student1Id]];
+            if (r.type === 'SEAT_TAG') { a.tags.push(r.tag); bump(a, 0); return; }
             if (r.type === 'SIT_LEFT' || r.type === 'SIT_RIGHT') { a.pos.push(r.type); bump(a, 1); return; }
             if (r.type === 'FRONT_ROW') { a.pos.push(r.type); bump(a, 2); return; }
             if (r.type === 'BACK_ROW') { a.pos.push(r.type); bump(a, 3); return; }
@@ -1225,6 +1238,7 @@
 
         function unaryOk(v, d) {
             for (var i = 0; i < v.pos.length; i++) if (!geo.place(v.pos[i], d)) return false;
+            for (var t = 0; t < v.tags.length; t++) if (d.tag !== v.tags[t]) return false;
             return true;
         }
 
@@ -1464,9 +1478,11 @@
             fillFromLast: cfg.fill === 'last',
             sortMode: cfg.sort || 'DEFAULT',
             locks: {},      /* locked desk numbers, kept per layout: { layoutKey: [3, 7] } */
+            deskTags: {},   /* seat tags, kept per layout: { layoutKey: { '3': 'A', '4': 'A' } } */
             display: {}
         };
         var lockMode = false;   /* "Lock Seats" on: clicking a desk locks or unlocks it */
+        var tagMode = null;     /* "Tag" on: the tag ('A'-'F', or '' to remove) clicking a desk applies */
         var DISPLAY_TOGGLES = {
             surnameInitial: 'toggle-surname-initial',
             homeroom: 'toggle-homeroom',
@@ -1499,7 +1515,27 @@
         }
         function currentLayoutKey() { return layoutKey(state.mode, state.layout, state.tables); }
         function lockedNums() { return state.locks[currentLayoutKey()] || []; }
-        function deskNum(d) { return +d.querySelector('.sp-desk-num').textContent; }
+        function deskTagMap() { return state.deskTags[currentLayoutKey()] || {}; }
+        /* tags that have at least one desk in the current layout */
+        function tagsInUse() {
+            var m = deskTagMap(), used = {};
+            Object.keys(m).forEach(function (n) { used[m[n]] = true; });
+            return TAGS.filter(function (t) { return used[t]; });
+        }
+        function cleanTags(obj) {
+            var out = {};
+            if (!obj || typeof obj !== 'object') return out;
+            Object.keys(obj).forEach(function (k) {
+                var m = obj[k], clean = {};
+                if (!m || typeof m !== 'object') return;
+                Object.keys(m).forEach(function (n) {
+                    if (+n >= 1 && TAGS.indexOf(m[n]) !== -1) clean[String(+n)] = m[n];
+                });
+                if (Object.keys(clean).length) out[k] = clean;
+            });
+            return out;
+        }
+        function deskNum(d) { return +d.dataset.num || parseInt(d.querySelector('.sp-desk-num').textContent, 10); }
         function isLocked(d) { return d.classList.contains('sp-locked'); }
 
         function cleanLocks(obj) {
@@ -1546,6 +1582,15 @@
             if (Array.isArray(cfg.locked) && cfg.locked.length) {
                 state.locks[layoutKey(cfg.mode === 'tables' ? 'tables' : 'rows', cfg.layout, configTables())] = cfg.locked.slice();
             }
+            state.deskTags = {};
+            if (cfg.deskTags && typeof cfg.deskTags === 'object') {
+                var tm = {};
+                Object.keys(cfg.deskTags).forEach(function (t) {
+                    (cfg.deskTags[t] || []).forEach(function (n) { tm[String(n)] = t; });
+                });
+                state.deskTags[layoutKey(cfg.mode === 'tables' ? 'tables' : 'rows', cfg.layout, configTables())] = tm;
+                state.deskTags = cleanTags(state.deskTags);
+            }
             state.rules = (cfg.rules || []).map(function (r, i) {
                 var rule = {
                     id: 'rule-cfg-' + i,
@@ -1554,6 +1599,7 @@
                     type: r.type
                 };
                 if (r.g) rule.group = 'cfg-' + r.g;
+                if (r.tag) rule.tag = r.tag;
                 return rule;
             });
         }
@@ -1569,7 +1615,7 @@
             return {
                 title: currentTitle, students: state.students, rules: state.rules, display: state.display,
                 layout: state.layout, mode: state.mode, tables: state.tables,
-                sortMode: state.sortMode, fillFromLast: state.fillFromLast, locks: state.locks,
+                sortMode: state.sortMode, fillFromLast: state.fillFromLast, locks: state.locks, deskTags: state.deskTags,
                 placement: ui.grid ? currentPlacement() : (savedPlacement || [])
             };
         }
@@ -1617,6 +1663,7 @@
                 if (typeof d.sortMode === 'string') state.sortMode = d.sortMode;
                 state.fillFromLast = !!d.fillFromLast;
                 state.locks = d.locks ? cleanLocks(d.locks) : {};
+                state.deskTags = d.deskTags ? cleanTags(d.deskTags) : {};
                 if (d.display) Object.keys(state.display).forEach(function (k) {
                     if (typeof d.display[k] === 'boolean') state.display[k] = d.display[k];
                 });
@@ -1650,6 +1697,7 @@
                     if (typeof d.sortMode === 'string') state.sortMode = d.sortMode;
                     if (typeof d.fillFromLast === 'boolean') state.fillFromLast = d.fillFromLast;
                     if (d.locks) state.locks = cleanLocks(d.locks);
+                    if (d.deskTags) state.deskTags = cleanTags(d.deskTags);
                     if (Array.isArray(d.placement) && d.placement.length) savedPlacement = d.placement;
                     if (d.display && typeof d.display === 'object') {
                         Object.keys(state.display).forEach(function (k) {
@@ -1854,6 +1902,10 @@
                 'title="Lock desks that are out of use (or right-click a desk)">' +
                 '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="sp-btn-icon"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>' +
                 '<span>Lock</span></button>' +
+                '<button type="button" class="sp-btn sp-btn-tag" data-action="tag-seats" data-role="tag-seats" aria-pressed="false" ' +
+                'title="Tag desks A–F, then give students a tag in Rules so they sit at those desks">' +
+                '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="sp-btn-icon"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/></svg>' +
+                '<span>Tag</span></button>' +
                 '<div class="sp-mode" role="group" aria-label="Room type">' +
                 '<button type="button" class="sp-btn sp-btn-mode" data-action="mode" data-mode="rows">Rows</button>' +
                 '<button type="button" class="sp-btn sp-btn-mode" data-action="mode" data-mode="tables">Tables</button>' +
@@ -1915,6 +1967,7 @@
                 '</div>' +
 
                 '</div>' +
+                '<div class="sp-tagbar" data-role="tagbar" hidden></div>' +
                 '<div class="sp-status" data-role="status" role="status" aria-live="polite"></div>' +
                 '<div class="sp-body">' +
                 '<div class="sp-sidebar"><div class="sp-side-title">Unassigned (<span data-role="count">0</span>)</div>' +
@@ -1923,7 +1976,7 @@
                 '<div class="sp-grid" data-role="grid"></div></div>' +
                 '</div>';
 
-            ['title', 'undo', 'revert', 'lock-seats', 'layouts', 'custom-layout', 'fill', 'file', 'json-file', 'toggle-surname-initial', 'toggle-homeroom', 'toggle-ignore-rules', 'toggle-oneline', 'toggle-hide-badges', 'toggle-limit-width', 'toggle-teacher-view', 'toggle-row-controls', 'toggle-year-colours', 'png', 'status', 'count', 'pool', 'grid'].forEach(function (r) {
+            ['title', 'undo', 'revert', 'lock-seats', 'tag-seats', 'tagbar', 'layouts', 'custom-layout', 'fill', 'file', 'json-file', 'toggle-surname-initial', 'toggle-homeroom', 'toggle-ignore-rules', 'toggle-oneline', 'toggle-hide-badges', 'toggle-limit-width', 'toggle-teacher-view', 'toggle-row-controls', 'toggle-year-colours', 'png', 'status', 'count', 'pool', 'grid'].forEach(function (r) {
                 ui[r] = root.querySelector('[data-role="' + r + '"]');
             });
 
@@ -1970,6 +2023,7 @@
                 if (e.key === 'Escape' && root.classList.contains('sp-projector')) exitProjector();
                 if (e.key === 'Escape') cancelSwap();
                 if (e.key === 'Escape' && lockMode) setLockMode(false);
+                if (e.key === 'Escape' && tagMode !== null) setTagMode(null);
             });
             ui.pool.addEventListener('dragover', function (e) { e.preventDefault(); });
             ui.pool.addEventListener('drop', onPoolDrop);
@@ -2093,7 +2147,10 @@
                     autoArrange(state.sortMode);
                     break;
                 case 'rules': openModal(); break;
-                case 'lock-seats': setLockMode(!lockMode); break;
+                case 'lock-seats': if (tagMode !== null) setTagMode(null); setLockMode(!lockMode); break;
+                case 'tag-seats': if (lockMode) setLockMode(false); setTagMode(tagMode === null ? 'A' : null); break;
+                case 'pick-tag': setTagMode(t.getAttribute('data-tag')); break;
+                case 'clear-tags': clearTags(); break;
                 case 'import': rosterMode = 'replace'; ui.file.click(); break;
                 case 'import-add': rosterMode = 'add'; ui.file.click(); break;
                 case 'paste-roster': openPasteRoster(); break;
@@ -2137,6 +2194,13 @@
             if (flags.empty) row.appendChild(make('span', 'sp-badge sp-badge-pos sp-badge-rule', '🪑 Empty'));
             if (flags.left) row.appendChild(make('span', 'sp-badge sp-badge-pos sp-badge-rule', '⬅ Left'));
             if (flags.right) row.appendChild(make('span', 'sp-badge sp-badge-pos sp-badge-rule', '➡ Right'));
+            if (flags.tag) {
+                var tb = make('span', 'sp-badge sp-badge-tag sp-badge-rule', '🏷 ' + flags.tag);
+                tb.title = 'Sits at a tag ' + flags.tag + ' desk';
+                tb.style.setProperty('--sp-tag-fg', TAG_COLOURS[flags.tag].fg);
+                tb.style.setProperty('--sp-tag-bg', TAG_COLOURS[flags.tag].bg);
+                row.appendChild(tb);
+            }
 
             if (row.children.length > 0) container.appendChild(row);
             return container;
@@ -2172,10 +2236,11 @@
                 back: rs.some(function (r) { return r.type === 'BACK_ROW'; }),
                 empty: rs.some(function (r) { return r.type === 'EMPTY_SEAT'; }),
                 left: rs.some(function (r) { return r.type === 'SIT_LEFT'; }),
-                right: rs.some(function (r) { return r.type === 'SIT_RIGHT'; })
+                right: rs.some(function (r) { return r.type === 'SIT_RIGHT'; }),
+                tag: (rs.filter(function (r) { return r.type === 'SEAT_TAG' && TAG_COLOURS[r.tag]; })[0] || {}).tag || ''
             };
             if (state.display.hideBadges) {
-                flags = { sep: false, pair: false, front: false, back: false, empty: false, left: false, right: false };
+                flags = { sep: false, pair: false, front: false, back: false, empty: false, left: false, right: false, tag: '' };
             } else {
                 marks = marks || groupMarks();
                 flags.pairGroups = marks.pair[student.id] || [];
@@ -2230,7 +2295,7 @@
                 nameHolder.appendChild(firstSpan);
                 nameHolder.appendChild(lastSpan);
 
-                if ((showHomeroom && student.homeroom) || flags.sep || flags.pair || flags.front || flags.back || flags.empty || flags.left || flags.right) {
+                if ((showHomeroom && student.homeroom) || flags.sep || flags.pair || flags.front || flags.back || flags.empty || flags.left || flags.right || flags.tag) {
                     card.appendChild(buildBadges(student, flags, showHomeroom));
                 }
             } else {
@@ -2292,6 +2357,7 @@
 
         function newDesk(n) {
             var desk = make('div', 'sp-desk');
+            desk.dataset.num = n;
             desk.appendChild(make('span', 'sp-desk-num', String(n)));
             desk.addEventListener('dragover', onDeskDragOver);
             desk.addEventListener('dragleave', onDeskDragLeave);
@@ -2299,10 +2365,10 @@
             /* right-click (or click with Lock Seats on) locks or unlocks the desk */
             desk.addEventListener('contextmenu', function (e) { e.preventDefault(); toggleLock(desk); });
             desk.addEventListener('click', function (e) {
-                if (!lockMode) return;
+                if (!lockMode && tagMode === null) return;
                 e.preventDefault();
                 e.stopPropagation();
-                toggleLock(desk);
+                if (lockMode) toggleLock(desk); else tagDesk(desk);
             }, true);
             return desk;
         }
@@ -2319,6 +2385,82 @@
                 if (on && !label) d.appendChild(make('span', 'sp-locked-label', '🔒 Locked'));
                 if (!on && label) label.remove();
             });
+        }
+
+        /* Show each desk's tag as a coloured chip and border. */
+        function markTags() {
+            var m = deskTagMap();
+            getDesks().forEach(function (d) {
+                var t = m[String(deskNum(d))] || '';
+                var chip = d.querySelector('.sp-tag-chip');
+                if (t) {
+                    d.dataset.tag = t;
+                    d.style.setProperty('--sp-tag-fg', TAG_COLOURS[t].fg);
+                    d.style.setProperty('--sp-tag-bg', TAG_COLOURS[t].bg);
+                    if (!chip) { chip = make('span', 'sp-tag-chip'); d.querySelector('.sp-desk-num').appendChild(chip); }
+                    chip.textContent = t;
+                    chip.title = 'Tag ' + t;
+                } else {
+                    delete d.dataset.tag;
+                    d.style.removeProperty('--sp-tag-fg');
+                    d.style.removeProperty('--sp-tag-bg');
+                    if (chip) chip.remove();
+                }
+            });
+        }
+
+        function tagDesk(desk) {
+            var n = String(deskNum(desk)), key = currentLayoutKey();
+            var m = Object.assign({}, deskTagMap());
+            var was = m[n] || '';
+            if (!tagMode || was === tagMode) delete m[n]; else m[n] = tagMode;
+            if (Object.keys(m).length) state.deskTags[key] = m; else delete state.deskTags[key];
+            markTags();
+            renderTagBar();
+            validate();
+            save();
+        }
+
+        function clearTags() {
+            if (!Object.keys(deskTagMap()).length) return;
+            delete state.deskTags[currentLayoutKey()];
+            markTags();
+            renderTagBar();
+            validate();
+            save();
+            setStatus('All desk tags removed from this layout. Students\' tag rules stay, but cannot be met until desks are tagged again.');
+        }
+
+        function renderTagBar() {
+            if (!ui.tagbar) return;
+            ui.tagbar.hidden = tagMode === null;
+            if (tagMode === null) { ui.tagbar.innerHTML = ''; return; }
+            var m = deskTagMap(), count = {};
+            Object.keys(m).forEach(function (n) { count[m[n]] = (count[m[n]] || 0) + 1; });
+            ui.tagbar.innerHTML = '<span class="sp-tagbar-label">Click desks to give them tag</span>' +
+                TAGS.map(function (t) {
+                    var c = TAG_COLOURS[t];
+                    return '<button type="button" class="sp-tagpick' + (tagMode === t ? ' sp-active' : '') + '" data-action="pick-tag" data-tag="' + t +
+                        '" style="--sp-tag-fg:' + c.fg + ';--sp-tag-bg:' + c.bg + '" aria-pressed="' + (tagMode === t) +
+                        '" title="Tag ' + t + ' (' + (count[t] || 0) + ' desks)">' + t +
+                        (count[t] ? '<small>' + count[t] + '</small>' : '') + '</button>';
+                }).join('') +
+                '<button type="button" class="sp-tagpick sp-tagpick-off' + (tagMode === '' ? ' sp-active' : '') +
+                '" data-action="pick-tag" data-tag="" title="Click desks to remove their tag">✕ Remove</button>' +
+                '<span class="sp-tagbar-hint">Then give students a tag with 🏷 in <b>Rules</b>. Clicking a desk again removes its tag.</span>' +
+                '<button type="button" class="sp-btn sp-btn-grey" data-action="clear-tags"' + (Object.keys(m).length ? '' : ' disabled') + '>Clear tags</button>';
+        }
+
+        function setTagMode(tag) {
+            tagMode = tag;
+            root.classList.toggle('sp-tag-mode', tag !== null);
+            if (ui['tag-seats']) {
+                ui['tag-seats'].classList.toggle('sp-active', tag !== null);
+                ui['tag-seats'].setAttribute('aria-pressed', tag !== null ? 'true' : 'false');
+                ui['tag-seats'].lastChild.textContent = tag !== null ? 'Done' : 'Tag';
+            }
+            renderTagBar();
+            if (tag === null) setStatus('');
         }
 
         function toggleLock(desk) {
@@ -2397,6 +2539,7 @@
                 ui.grid.appendChild(trow);
             });
             markLocks();
+            markTags();
         }
 
         function initGrid() {
@@ -2442,6 +2585,7 @@
             });
             applyRowWidths();
             markLocks();
+            markTags();
         }
 
         /* ----- row controls: flip a row end to end, swap two rows -----
@@ -2613,7 +2757,7 @@
         function deskInfo(d, i) {
             var ds = d.dataset;
             return {
-                index: i, row: +ds.row, col: +ds.col, locked: isLocked(d), seg: +ds.seg || 0, blk: +ds.blk || 0,
+                index: i, row: +ds.row, col: +ds.col, locked: isLocked(d), tag: ds.tag || '', seg: +ds.seg || 0, blk: +ds.blk || 0,
                 table: ds.table != null ? +ds.table : null,
                 trow: +ds.trow, tpos: +ds.tpos, tlast: +ds.tlast
             };
@@ -2640,6 +2784,10 @@
                 if (!a) return;
                 if (OPPOSITE_PLACES[rule.type]) {
                     if (!geo.place(rule.type, a.at)) flag(a);
+                    return;
+                }
+                if (rule.type === 'SEAT_TAG') {
+                    if (a.at.tag !== rule.tag) flag(a);
                     return;
                 }
                 if (rule.type === 'EMPTY_SEAT') {
@@ -2861,6 +3009,7 @@
                 case 'SIT_LEFT': return an + ' on the left';
                 case 'SIT_RIGHT': return an + ' on the right';
                 case 'EMPTY_SEAT': return an + ' with an empty seat beside them';
+                case 'SEAT_TAG': return an + ' at a tag ' + r.tag + ' desk';
             }
             return an;
         }
@@ -3059,6 +3208,7 @@
                 rules: state.rules,
                 display: state.display,
                 locks: state.locks,
+                deskTags: state.deskTags,
                 placement: placement
             };
             return payload;
@@ -3183,6 +3333,7 @@
             if (tables) state.tables = tables;
             state.mode = data.mode === 'tables' ? 'tables' : 'rows';
             if (data.locks) state.locks = cleanLocks(data.locks);   /* older files: keep the current locks */
+            if (data.deskTags) state.deskTags = cleanTags(data.deskTags);
             state.students = students;
             state.rules = Array.isArray(data.rules) ? data.rules : [];
             if (data.fillFromLast != null) state.fillFromLast = !!data.fillFromLast;
@@ -3656,11 +3807,57 @@
         function legendHtml() {
             return '<div class="sp-rp-topline"><div class="sp-rp-legend">' + RULE_KINDS.map(function (k) {
                 return '<span title="' + esc(helpFor(k)) + '"><b>' + k.icon + '</b> ' + esc(k.label) + '</span>';
-            }).join('') + '</div>' +
+            }).join('') + '<span title="Sits at a desk with this tag. Tag desks first with the Tag button."><b>🏷</b> Seat tag</span></div>' +
             '<input type="search" class="sp-rp-search" data-m="search" placeholder="Search students" aria-label="Search students" value="' + esc(panel.search) + '">' +
             '</div>' +
             '<div class="sp-rp-help">Click a button to switch that rule on or off for the student. ' +
             '🔗 and ⚠️ open a list to choose who is in the group. Hover over a button for details.</div>';
+        }
+
+        function studentTag(id) {
+            var r = state.rules.filter(function (x) { return x.type === 'SEAT_TAG' && x.student1Id === id; })[0];
+            return r ? r.tag : '';
+        }
+
+        /* 🏷 cycles through the tags used on desks in this layout: none → A → B … → none. */
+        function tagButton(s, inUse) {
+            var t = studentTag(s.id);
+            var b = make('button', 'sp-rp-rb sp-rp-tb' + (t ? ' sp-on' : ''), '🏷' + (t ? ' ' + t : ''));
+            b.type = 'button';
+            b.setAttribute('data-m', 'tag');
+            b.setAttribute('data-sid', s.id);
+            b.setAttribute('aria-label', 'Seat tag for ' + s.fullName + (t ? ': ' + t : ': none'));
+            if (t && TAG_COLOURS[t]) {
+                b.style.setProperty('--sp-tag-fg', TAG_COLOURS[t].fg);
+                b.style.setProperty('--sp-tag-bg', TAG_COLOURS[t].bg);
+            }
+            var list = inUse.slice();
+            if (t && list.indexOf(t) === -1) list.push(t);
+            if (!list.length) {
+                b.title = 'Seat tag: tag some desks first (Tag button in the toolbar), then click here to choose.';
+                b.classList.add('sp-rp-tb-none');
+            } else {
+                var next = list[list.indexOf(t) + 1] || '';
+                b.title = 'Seat tag' + (t ? ' ' + t + (inUse.indexOf(t) === -1 ? ' (no desks have this tag in this layout)' : '') : ': none') +
+                    '. Click for ' + (next ? 'tag ' + next : 'no tag') + '. ' + s.firstName + ' will sit at a desk with the tag.';
+            }
+            return b;
+        }
+
+        function cycleTag(id) {
+            var s = studentById(id);
+            if (!s) return;
+            var t = studentTag(id), list = tagsInUse();
+            if (t && list.indexOf(t) === -1) list.push(t);
+            if (!list.length) {
+                panel.msg = 'No desks are tagged in this layout yet. Close Rules, press Tag in the toolbar and click desks to tag them.';
+                renderPanel();
+                return;
+            }
+            var next = list[list.indexOf(t) + 1] || '';
+            state.rules = state.rules.filter(function (r) { return !(r.type === 'SEAT_TAG' && r.student1Id === id); });
+            if (next) { var r = newRule(id, null, 'SEAT_TAG'); r.tag = next; state.rules.push(r); }
+            afterRuleChange();
         }
 
         function ruleButton(s, kind) {
@@ -3701,6 +3898,7 @@
             mui.top.innerHTML = legendHtml();
             mui.body.innerHTML = '';
             var pairGroups = groupsFor('PAIR'), sepGroups = groupsFor('SEPARATE');
+            var inUse = tagsInUse();
             var list = make('div', 'sp-rp-list sp-rp-main');
             list.setAttribute('data-m', 'list');
             sortedStudents().forEach(function (s) {
@@ -3712,6 +3910,7 @@
                 row.appendChild(who);
                 var btns = make('span', 'sp-rp-btns');
                 RULE_KINDS.forEach(function (k) { if (!k.group) btns.appendChild(ruleButton(s, k)); });
+                btns.appendChild(tagButton(s, inUse));
                 var pg = null, pi = -1;
                 pairGroups.forEach(function (g, i) { if (g.ids.indexOf(s.id) !== -1) { pg = g; pi = i; } });
                 btns.appendChild(groupButton(s, 'PAIR', pg, pi));
@@ -3898,6 +4097,7 @@
             switch (btn.getAttribute('data-m')) {
                 case 'close': closeModal(); break;
                 case 'rule': toggleRule(btn.getAttribute('data-sid'), btn.getAttribute('data-type')); break;
+                case 'tag': cycleTag(btn.getAttribute('data-sid')); break;
                 case 'grp': startGroupEdit(btn.getAttribute('data-type'), btn.getAttribute('data-key'), btn.getAttribute('data-sid')); break;
                 case 'clear-all':
                     if (!window.confirm('Remove every seating rule for this class?')) return;

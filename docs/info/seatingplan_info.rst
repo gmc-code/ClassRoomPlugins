@@ -232,7 +232,8 @@ button to see what it does in full. The buttons are coloured by what they do:
 * **Teal**: printing and showing (**Print**, **PNG**, **Projector**).
 * **Grey**: **Undo**, **Reset** and **Revert**.
 * **Purple** and **amber**: arranging students (**A → Z**, **Random**,
-  **Rules** …), **brown** for **Lock**, and **red** for **Clear**.
+  **Rules** …), **brown** for **Lock**, **pink** for **Tag**, and **red** for
+  **Clear**.
 
 .. figure:: images/seatingplan/seatingplan_toolbar.png
    :alt: The Full toolbar of the seating plan
@@ -320,6 +321,9 @@ Second row: arranging students
 **Lock**
    Lock desks that are out of use, so no one is seated there (see
    `Locked desks`_).
+
+**Tag**
+   Tag desks A–F so chosen students sit at them (see `Seat tags`_).
 
 **Rows** / **Tables**
    Switch between rows of desks and groups of tables (see `Layouts`_).
@@ -483,6 +487,40 @@ Each layout keeps its own locked desks, so switching to another layout and back
 brings them back. They are saved in the browser and in **Save** files.
 **Reset** goes back to the desks locked on the page.
 
+Seat tags
+---------
+
+Tags put chosen students in a chosen part of the room: a few students at the
+desks near the door, a small group at the computers, a support group at the
+side bench. Tag the desks, then give the students the same tag. Whenever the
+plan arranges students (**Random**, the sort buttons, **Fill**, changing the
+layout), each tagged student is seated at a desk with their tag. Everyone else
+fills the remaining desks, including any spare tagged desks.
+
+**1. Tag the desks.** Press **Tag**. A pink bar appears with the tags **A** to
+**F**, each with its own colour. Choose a tag, then click desks to give them
+that tag; click a desk again (or use **✕ Remove**) to take its tag away. The
+number beside each letter shows how many desks have it. Press **Done** (or
+:kbd:`Esc`) when finished. A tagged desk has a coloured border and its letter
+beside the desk number, e.g. **1 A**.
+
+**2. Give students a tag.** Open **Rules** and press **🏷** on a student's
+row. Each press moves to the next tag used on the desks (A → B → … → no tag).
+The student's card then shows a **🏷 A** badge.
+
+Tips:
+
+* Tag at least as many desks as students with that tag. If there are too few,
+  the plan seats as many as it can and the message lists who was left out.
+* A desk has one tag; a student has one tag. Tags work with the other rules,
+  so a tagged student can also be kept apart from someone.
+* A student dragged to a desk without their tag shows as **red**.
+* In **Tables** mode, tag the seats of whole tables to keep a group at their
+  own tables.
+* Each layout keeps its own tags, like locked desks. **Clear tags** in the pink
+  bar removes every tag from the current layout. Tags are saved in the browser
+  and in **Save** files, and **Reset** goes back to the tags on the page.
+
 Seating rules
 -------------
 
@@ -503,6 +541,10 @@ name in a big class, and hovering over a button explains it.
 **🪑 Empty seat beside**
    The student gets an empty desk next to them. That desk is kept free, so it
    counts towards the room's capacity.
+
+**🏷 Seat tag**
+   The student sits at a desk with that tag. Each press moves to the next tag
+   (A → B → … → none). Tag desks first with **Tag** (see `Seat tags`_).
 
 **🔗 Keep together**
    Students in a group sit side by side. Press **🔗 +** on a student's row,
@@ -548,6 +590,7 @@ Each student card shows small badges:
 * **⚠️ 1**, **⚠️ 2** …: a keep-apart group, shown as a dashed badge in the
   group's colour on an orange card. Students with the same badge must not
   sit next to each other.
+* **🏷 A** …: the student sits at a desk tagged **A** (see `Seat tags`_).
 
 Group numbers and colours match the groups listed in **Rules**.
 Keep-together and keep-apart groups use different colours, so **🔗 1** and
