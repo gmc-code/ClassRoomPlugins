@@ -80,8 +80,8 @@ or press **Random joke** for a surprise.
      .xmas-fs-count { position: absolute; top: 2.5vh; right: 3vw; font-size: 1.1rem; opacity: .8; }
      .xmas-fs-hint { position: absolute; top: 2.5vh; left: 3vw; font-size: .95rem; opacity: .6; }
      .xmas-star {
-       border: none; background: none; cursor: pointer; font-size: 1.35rem; line-height: 1;
-       padding: 0 .55rem 0 0; color: #b9b9b9; vertical-align: middle; flex: 0 0 auto;
+       border: none; background: none; cursor: pointer; font-size: 1.6rem; line-height: 1;
+       padding: 0 .6rem 0 0; color: #d9a400; vertical-align: middle; flex: 0 0 auto;
      }
      .xmas-star:hover { color: #f5b700; transform: scale(1.15); }
      .xmas-star.on { color: #f5b700; }
