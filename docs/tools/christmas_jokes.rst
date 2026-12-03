@@ -74,8 +74,8 @@ or press **Random joke** for a surprise.
        min-height: 1.2em; max-width: 90vw; visibility: hidden; text-shadow: 0 4px 12px rgba(0,0,0,.6);
      }
      .xmas-fs-a.shown { visibility: visible; animation: xmas-pop .4s ease-out; }
-     .xmas-fs-bar { position: absolute; bottom: 3vh; left: 0; right: 0; display: flex; gap: .7rem; justify-content: center; flex-wrap: wrap; }
-     .xmas-fs-bar .xmas-btn { font-size: 1.15rem; padding: .6rem 1.3rem; }
+     .xmas-fs-bar { position: absolute; bottom: 3vh; left: 2vw; right: 2vw; display: flex; gap: clamp(.3rem, .8vw, .7rem); justify-content: center; flex-wrap: nowrap; }
+     .xmas-fs-bar .xmas-btn { font-size: clamp(.75rem, 1.35vw, 1.15rem); padding: .55em 1.1em; white-space: nowrap; flex: 0 1 auto; min-width: 0; }
      .xmas-fs-bar .xmas-btn.plain { color: #fff; }
      .xmas-fs-count { position: absolute; top: 2.5vh; right: 3vw; font-size: 1.1rem; opacity: .8; }
      .xmas-fs-hint { position: absolute; top: 2.5vh; left: 3vw; font-size: .95rem; opacity: .6; }
@@ -90,9 +90,8 @@ or press **Random joke** for a surprise.
      .xmas-btn.xmas-toggle.on { background: #f5b700; color: #3a2a00; }
      .xmas-fs-bar .xmas-btn.xmas-toggle { color: #fff; }
      .xmas-fs-bar .xmas-btn.xmas-toggle.on { color: #3a2a00; }
-     .xmas-fs-fav { position: absolute; top: 6vh; right: 3vw; font-size: 2.6rem; color: rgba(255,255,255,.5);
-       background: none; border: none; cursor: pointer; z-index: 2; }
-     .xmas-fs-fav.on { color: #ffd84d; }
+     .xmas-fs-bar .xmas-btn.xmas-fs-fav { background: transparent; color: #ffd84d; border: 2px solid #ffd84d; }
+     .xmas-fs-bar .xmas-btn.xmas-fs-fav.on { background: #ffd84d; color: #3a2a00; }
      @media print {
        .xmas-star { display: none; }
        .xmas-picker { display: none; }
@@ -117,7 +116,6 @@ or press **Random joke** for a surprise.
 
    <div class="xmas-fs" id="xmas-fs" role="dialog" aria-label="Christmas jokes full screen">
      <div class="xmas-fs-hint">Space: answer / next joke &nbsp;·&nbsp; F: favourite &nbsp;·&nbsp; Esc: exit</div>
-     <button type="button" class="xmas-fs-fav" id="xmas-fs-fav" title="Add to favourites">☆</button>
      <div class="xmas-fs-count" id="xmas-fs-count"></div>
      <img class="xmas-fs-pic" id="xmas-fs-pic" alt="">
      <div class="xmas-fs-q" id="xmas-fs-q"></div>
@@ -125,6 +123,7 @@ or press **Random joke** for a surprise.
      <div class="xmas-fs-bar">
        <button type="button" class="xmas-btn green" id="xmas-fs-show">⭐ Show answer</button>
        <button type="button" class="xmas-btn" id="xmas-fs-next">🎁 Next joke</button>
+       <button type="button" class="xmas-btn xmas-fs-fav" id="xmas-fs-fav" title="Add to favourites">☆ Favourite</button>
        <button type="button" class="xmas-btn xmas-toggle" id="xmas-fs-favonly" aria-pressed="false">★ Favourites only</button>
        <button type="button" class="xmas-btn plain" id="xmas-fs-exit">✕ Exit</button>
      </div>
@@ -183,7 +182,7 @@ or press **Random joke** for a surprise.
        var fb = document.getElementById("xmas-fs-fav");
        if (fb) {
          var on2 = current && isFav(current);
-         fb.classList.toggle("on", !!on2); fb.textContent = on2 ? "★" : "☆";
+         fb.classList.toggle("on", !!on2); fb.textContent = on2 ? "★ Favourite" : "☆ Favourite";
          fb.title = on2 ? "Remove from favourites" : "Add to favourites";
        }
      }
