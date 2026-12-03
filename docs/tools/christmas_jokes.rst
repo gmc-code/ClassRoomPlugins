@@ -7,7 +7,7 @@ Christmas jokes
    :width: 100%
    :class: xmas-banner
 
-101 Christmas jokes to share with the class. Click a joke to reveal the punchline,
+200 Christmas jokes to share with the class. Click a joke to reveal the punchline,
 or press **Random joke** for a surprise.
 
 .. raw:: html
@@ -41,6 +41,43 @@ or press **Random joke** for a surprise.
      details.xmas-joke .sd-summary-content p { font-size: 1.15rem; font-weight: 700; color: #2e8b47; }
      details.xmas-joke.xmas-flash { animation: xmas-flash 1.6s ease-out; }
      @keyframes xmas-flash { 0%, 40% { box-shadow: 0 0 0 4px #f5b700; } 100% { box-shadow: 0 0 0 0 transparent; } }
+     .xmas-btn.gold { background: #f5b700; color: #3a2a00; }
+     .xmas-fs {
+       position: fixed; inset: 0; z-index: 9999; display: none;
+       flex-direction: column; align-items: center; justify-content: center;
+       padding: 4vh 6vw; text-align: center; color: #fff; overflow: hidden;
+       background-color: #0b1d3a; background-size: cover; background-position: center bottom;
+     }
+     .xmas-fs.open { display: flex; }
+     .xmas-fs::before {
+       content: ""; position: absolute; inset: 0; z-index: 0;
+       background: radial-gradient(ellipse at center, rgba(11,29,58,.7) 0%, rgba(11,29,58,.92) 75%);
+     }
+     .xmas-fs::after {
+       content: ""; position: absolute; inset: -100% 0 0 0; z-index: 0; pointer-events: none; opacity: .7;
+       background-image:
+         radial-gradient(3px 3px at 10% 20%, #fff 50%, transparent 51%),
+         radial-gradient(2px 2px at 30% 60%, #fff 50%, transparent 51%),
+         radial-gradient(4px 4px at 55% 30%, #fff 50%, transparent 51%),
+         radial-gradient(2px 2px at 75% 75%, #fff 50%, transparent 51%),
+         radial-gradient(3px 3px at 90% 40%, #fff 50%, transparent 51%),
+         radial-gradient(2px 2px at 45% 90%, #fff 50%, transparent 51%);
+       background-size: 320px 320px; animation: xmas-snow 14s linear infinite;
+     }
+     @keyframes xmas-snow { from { transform: translateY(0); } to { transform: translateY(50%); } }
+     .xmas-fs > * { position: relative; z-index: 1; }
+     .xmas-fs-pic { width: min(30vh, 34vw); height: auto; filter: drop-shadow(0 8px 18px rgba(0,0,0,.45)); margin-bottom: 2vh; }
+     .xmas-fs-q { font-size: clamp(2rem, 5.2vw, 5rem); font-weight: 800; line-height: 1.15; max-width: 90vw; text-shadow: 0 4px 12px rgba(0,0,0,.6); }
+     .xmas-fs-a {
+       font-size: clamp(2rem, 5.6vw, 5.5rem); font-weight: 800; line-height: 1.15; color: #ffd84d; margin-top: 3vh;
+       min-height: 1.2em; max-width: 90vw; visibility: hidden; text-shadow: 0 4px 12px rgba(0,0,0,.6);
+     }
+     .xmas-fs-a.shown { visibility: visible; animation: xmas-pop .4s ease-out; }
+     .xmas-fs-bar { position: absolute; bottom: 3vh; left: 0; right: 0; display: flex; gap: .7rem; justify-content: center; flex-wrap: wrap; }
+     .xmas-fs-bar .xmas-btn { font-size: 1.15rem; padding: .6rem 1.3rem; }
+     .xmas-fs-bar .xmas-btn.plain { color: #fff; }
+     .xmas-fs-count { position: absolute; top: 2.5vh; right: 3vw; font-size: 1.1rem; opacity: .8; }
+     .xmas-fs-hint { position: absolute; top: 2.5vh; left: 3vw; font-size: .95rem; opacity: .6; }
      @media print {
        .xmas-picker { display: none; }
        details.xmas-joke .sd-summary-content { display: block !important; }
@@ -54,9 +91,23 @@ or press **Random joke** for a surprise.
      <div class="xmas-btns">
        <button type="button" class="xmas-btn" id="xmas-random">🎁 Random joke</button>
        <button type="button" class="xmas-btn green" id="xmas-show">⭐ Show answer</button>
+       <button type="button" class="xmas-btn gold" id="xmas-full">⛶ Full screen</button>
        <button type="button" class="xmas-btn plain" id="xmas-find">Find it below</button>
        <button type="button" class="xmas-btn plain" id="xmas-open">Open all</button>
        <button type="button" class="xmas-btn plain" id="xmas-close">Close all</button>
+     </div>
+   </div>
+
+   <div class="xmas-fs" id="xmas-fs" role="dialog" aria-label="Christmas jokes full screen">
+     <div class="xmas-fs-hint">Space: answer / next joke &nbsp;·&nbsp; Esc: exit</div>
+     <div class="xmas-fs-count" id="xmas-fs-count"></div>
+     <img class="xmas-fs-pic" id="xmas-fs-pic" alt="">
+     <div class="xmas-fs-q" id="xmas-fs-q"></div>
+     <div class="xmas-fs-a" id="xmas-fs-a"></div>
+     <div class="xmas-fs-bar">
+       <button type="button" class="xmas-btn green" id="xmas-fs-show">⭐ Show answer</button>
+       <button type="button" class="xmas-btn" id="xmas-fs-next">🎁 Next joke</button>
+       <button type="button" class="xmas-btn plain" id="xmas-fs-exit">✕ Exit</button>
      </div>
    </div>
 
@@ -80,13 +131,55 @@ or press **Random joke** for a surprise.
          var j = Math.floor(Math.random() * (i + 1)); var t = queue[i]; queue[i] = queue[j]; queue[j] = t;
        }
      }
-     document.getElementById("xmas-random").addEventListener("click", function () {
+     var fs = document.getElementById("xmas-fs");
+     var fsQ = document.getElementById("xmas-fs-q"), fsA = document.getElementById("xmas-fs-a");
+     var fsPic = document.getElementById("xmas-fs-pic"), fsCount = document.getElementById("xmas-fs-count");
+     var banner = document.querySelector("img.xmas-banner");
+     if (banner) { fs.style.backgroundImage = "url('" + banner.src + "')"; }
+     if (fs.parentNode !== document.body) { document.body.appendChild(fs); }
+
+     function picFor(d) {
+       var sec = d.closest(".xmas-section");
+       var img = sec ? sec.querySelector(".xmas-pic img") : null;
+       return img ? img : null;
+     }
+     function nextJoke() {
        if (!queue.length) { shuffle(); told = 0; }
        current = queue.pop(); told += 1;
        q.textContent = question(current);
        a.textContent = answer(current);
        a.classList.remove("shown");
        count.textContent = "Joke " + told + " of " + jokes.length;
+       fsQ.textContent = q.textContent; fsA.textContent = a.textContent;
+       fsA.classList.remove("shown"); fsCount.textContent = count.textContent;
+       var img = picFor(current);
+       if (img) { fsPic.src = img.src; fsPic.alt = img.alt; fsPic.style.display = ""; } else { fsPic.style.display = "none"; }
+     }
+     function reveal(el) { el.classList.remove("shown"); void el.offsetWidth; el.classList.add("shown"); }
+     function openFs() {
+       if (!current) { nextJoke(); }
+       fs.classList.add("open");
+       if (fs.requestFullscreen) { fs.requestFullscreen().catch(function () {}); }
+     }
+     function closeFs() {
+       fs.classList.remove("open");
+       if (document.fullscreenElement && document.exitFullscreen) { document.exitFullscreen().catch(function () {}); }
+     }
+     document.addEventListener("fullscreenchange", function () {
+       if (!document.fullscreenElement) { fs.classList.remove("open"); }
+     });
+     document.getElementById("xmas-random").addEventListener("click", nextJoke);
+     document.getElementById("xmas-full").addEventListener("click", openFs);
+     document.getElementById("xmas-fs-next").addEventListener("click", nextJoke);
+     document.getElementById("xmas-fs-show").addEventListener("click", function () { reveal(fsA); reveal(a); });
+     document.getElementById("xmas-fs-exit").addEventListener("click", closeFs);
+     document.addEventListener("keydown", function (e) {
+       if (!fs.classList.contains("open")) { return; }
+       if (e.key === " " || e.key === "Enter") {
+         e.preventDefault();
+         if (fsA.classList.contains("shown")) { nextJoke(); } else { reveal(fsA); reveal(a); }
+       } else if (e.key === "ArrowRight" || e.key === "n" || e.key === "N") { nextJoke(); }
+       else if (e.key === "Escape") { closeFs(); }
      });
      document.getElementById("xmas-show").addEventListener("click", function () {
        if (current) { a.classList.remove("shown"); void a.offsetWidth; a.classList.add("shown"); }
@@ -247,6 +340,76 @@ Santa
 
          Santa Paws.
 
+      .. dropdown:: What do you call Santa when he lives at the South Pole?
+         :class-container: xmas-joke
+
+         A lost Claus.
+
+      .. dropdown:: What does Santa say at the start of a race?
+         :class-container: xmas-joke
+
+         "Ready, set, ho!"
+
+      .. dropdown:: What do you call Santa when he's run out of money?
+         :class-container: xmas-joke
+
+         Saint Nickel-less.
+
+      .. dropdown:: What's Santa's favourite sandwich?
+         :class-container: xmas-joke
+
+         Peanut butter and jolly.
+
+      .. dropdown:: What does Santa do when his elves misbehave?
+         :class-container: xmas-joke
+
+         He gives them the sack.
+
+      .. dropdown:: What do you get if you cross Santa with a flying saucer?
+         :class-container: xmas-joke
+
+         A U-F-ho-ho-ho.
+
+      .. dropdown:: What's Santa's favourite pizza?
+         :class-container: xmas-joke
+
+         One that's deep-pan, crisp and even.
+
+      .. dropdown:: What soft drink does Santa like best?
+         :class-container: xmas-joke
+
+         Fanta Claus.
+
+      .. dropdown:: How does Santa remember all the fireplaces he's visited?
+         :class-container: xmas-joke
+
+         He keeps a log.
+
+      .. dropdown:: What's red and white and goes up and down?
+         :class-container: xmas-joke
+
+         Santa stuck in a lift.
+
+      .. dropdown:: What does Santa do on his days off?
+         :class-container: xmas-joke
+
+         Nothing – he's Claus-ed.
+
+      .. dropdown:: What's Santa's favourite subject at school?
+         :class-container: xmas-joke
+
+         Chimney-stry.
+
+      .. dropdown:: What's the difference between Santa and a dog?
+         :class-container: xmas-joke
+
+         Santa wears a whole suit, but a dog just pants.
+
+      .. dropdown:: Why did Santa put a clock on his sleigh?
+         :class-container: xmas-joke
+
+         He wanted to see time fly.
+
 ----
 
 Snowmen
@@ -343,6 +506,71 @@ Snowmen
 
          "Freeze a jolly good fellow."
 
+      .. dropdown:: What do snowmen call their kids?
+         :class-container: xmas-joke
+
+         Chill-dren.
+
+      .. dropdown:: Where do snowmen keep their money?
+         :class-container: xmas-joke
+
+         In a snowbank.
+
+      .. dropdown:: What does a snowman eat for lunch?
+         :class-container: xmas-joke
+
+         An iceberger.
+
+      .. dropdown:: How do snowmen say hello?
+         :class-container: xmas-joke
+
+         "Ice to meet you!"
+
+      .. dropdown:: What's a snowman's favourite drink?
+         :class-container: xmas-joke
+
+         Iced tea.
+
+      .. dropdown:: Why did the snowman call his dog Frost?
+         :class-container: xmas-joke
+
+         Because Frost bites.
+
+      .. dropdown:: How can you tell when a snowman is cross with you?
+         :class-container: xmas-joke
+
+         He gives you the cold shoulder.
+
+      .. dropdown:: What did the snowman say to the rude carrot?
+         :class-container: xmas-joke
+
+         "Get out of my face!"
+
+      .. dropdown:: Why did the snowman go to the doctor?
+         :class-container: xmas-joke
+
+         He was feeling a bit flaky.
+
+      .. dropdown:: What's a snowman's favourite Mexican food?
+         :class-container: xmas-joke
+
+         Brrr-itos.
+
+      .. dropdown:: How do snowmen pay for things?
+         :class-container: xmas-joke
+
+         With cold, hard cash.
+
+      .. dropdown:: What's a snowman's favourite day of the week?
+         :class-container: xmas-joke
+
+         Freeze-day.
+
+      .. dropdown:: What do you call a really naughty snowman?
+         :class-container: xmas-joke
+
+         The abominable snowman.
+
 ----
 
 Reindeer
@@ -419,6 +647,61 @@ Reindeer
 
          One slays the dragon, and the other's draggin' the sleigh.
 
+      .. dropdown:: How does Rudolph know when Christmas is coming?
+         :class-container: xmas-joke
+
+         He checks his calen-deer.
+
+      .. dropdown:: What do reindeer hang on their Christmas trees?
+         :class-container: xmas-joke
+
+         Horn-aments.
+
+      .. dropdown:: Why did Rudolph get a bad school report?
+         :class-container: xmas-joke
+
+         Because he went down in history.
+
+      .. dropdown:: What do you call a reindeer wearing earmuffs?
+         :class-container: xmas-joke
+
+         Anything you like – he can't hear you.
+
+      .. dropdown:: What do you call a reindeer with no eyes and no legs?
+         :class-container: xmas-joke
+
+         Still no-eye-deer.
+
+      .. dropdown:: What's Rudolph's favourite day of the year?
+         :class-container: xmas-joke
+
+         Red Nose Day.
+
+      .. dropdown:: What game do reindeer play at sleepovers?
+         :class-container: xmas-joke
+
+         Truth or deer.
+
+      .. dropdown:: Why did the reindeer wear sunglasses at the beach?
+         :class-container: xmas-joke
+
+         He didn't want to be recognised.
+
+      .. dropdown:: Which of Santa's reindeer is the best at dancing?
+         :class-container: xmas-joke
+
+         Dancer, of course.
+
+      .. dropdown:: Which reindeer has the neatest hair?
+         :class-container: xmas-joke
+
+         Comb-et.
+
+      .. dropdown:: What do you call a reindeer ghost?
+         :class-container: xmas-joke
+
+         A cari-boo.
+
 ----
 
 Elves
@@ -494,6 +777,66 @@ Elves
          :class-container: xmas-joke
 
          Subordinate clauses.
+
+      .. dropdown:: What do you call an elf who sings?
+         :class-container: xmas-joke
+
+         A wrapper.
+
+      .. dropdown:: How do elves greet each other?
+         :class-container: xmas-joke
+
+         "Small world, isn't it?"
+
+      .. dropdown:: What do elves cook with in the kitchen?
+         :class-container: xmas-joke
+
+         Utinsels.
+
+      .. dropdown:: Where do elves go to vote?
+         :class-container: xmas-joke
+
+         The North Poll.
+
+      .. dropdown:: What kind of money do elves use?
+         :class-container: xmas-joke
+
+         Jingle bills.
+
+      .. dropdown:: Why did the elf get sent to his room?
+         :class-container: xmas-joke
+
+         He had a bad elf-titude.
+
+      .. dropdown:: Where do elves look for advice?
+         :class-container: xmas-joke
+
+         In elf-help books.
+
+      .. dropdown:: What did the elf say when Santa asked for help?
+         :class-container: xmas-joke
+
+         "Elf-initely!"
+
+      .. dropdown:: Where do elves sit after a long day in the workshop?
+         :class-container: xmas-joke
+
+         On the shelf.
+
+      .. dropdown:: What do you call an elf who has won the lottery?
+         :class-container: xmas-joke
+
+         Welfy.
+
+      .. dropdown:: What's an elf's favourite kind of story?
+         :class-container: xmas-joke
+
+         A short story.
+
+      .. dropdown:: Who lives at the North Pole, makes toys and rides around in a pumpkin?
+         :class-container: xmas-joke
+
+         Cinder-elf-a.
 
 ----
 
@@ -586,6 +929,66 @@ Trees, decorations and carols
 
          He got 25 days.
 
+      .. dropdown:: How do Christmas trees get ready for a party?
+         :class-container: xmas-joke
+
+         They spruce themselves up.
+
+      .. dropdown:: What did the Christmas tree say to the bauble?
+         :class-container: xmas-joke
+
+         "Quit hanging around!"
+
+      .. dropdown:: What's a Christmas tree's favourite lolly?
+         :class-container: xmas-joke
+
+         Orna-mints.
+
+      .. dropdown:: What do you call a Christmas tree that knows karate?
+         :class-container: xmas-joke
+
+         Spruce Lee.
+
+      .. dropdown:: What did one Christmas light say to the other?
+         :class-container: xmas-joke
+
+         "Let's go out tonight."
+
+      .. dropdown:: What did one Christmas tree say to the other?
+         :class-container: xmas-joke
+
+         "Lighten up!"
+
+      .. dropdown:: Why was the Christmas tree sad?
+         :class-container: xmas-joke
+
+         It was pining for the forest.
+
+      .. dropdown:: What's a Christmas tree's favourite drink?
+         :class-container: xmas-joke
+
+         Root beer.
+
+      .. dropdown:: Why are Christmas trees so fond of the past?
+         :class-container: xmas-joke
+
+         Because the present is beneath them.
+
+      .. dropdown:: What carol do dentists sing?
+         :class-container: xmas-joke
+
+         "O Come All Ye Toothful."
+
+      .. dropdown:: What do you call a Christmas tree that tells bad jokes?
+         :class-container: xmas-joke
+
+         A cornifer.
+
+      .. dropdown:: What did the Christmas tree say when it saw its price tag?
+         :class-container: xmas-joke
+
+         "Fir real?"
+
 ----
 
 Animals at Christmas
@@ -672,6 +1075,71 @@ Animals at Christmas
 
          The turkey – he's always stuffed.
 
+      .. dropdown:: What do penguins wish each other at Christmas?
+         :class-container: xmas-joke
+
+         "Have an ice day!"
+
+      .. dropdown:: What do you call a kangaroo at the North Pole?
+         :class-container: xmas-joke
+
+         Lost.
+
+      .. dropdown:: What do you call a turkey on Boxing Day?
+         :class-container: xmas-joke
+
+         Lucky.
+
+      .. dropdown:: What do you get if you cross a turkey with a ghost?
+         :class-container: xmas-joke
+
+         A poultry-geist.
+
+      .. dropdown:: What's a dog's favourite carol?
+         :class-container: xmas-joke
+
+         "Bark! The Herald Angels Sing."
+
+      .. dropdown:: What do cats say on Christmas morning?
+         :class-container: xmas-joke
+
+         "Meowy Christmas!"
+
+      .. dropdown:: What do owls sing at Christmas?
+         :class-container: xmas-joke
+
+         "Owl be home for Christmas."
+
+      .. dropdown:: What do frogs drink on a cold Christmas Eve?
+         :class-container: xmas-joke
+
+         Hot croako.
+
+      .. dropdown:: What do snakes send each other in December?
+         :class-container: xmas-joke
+
+         Hiss-mas cards.
+
+      .. dropdown:: What did the dog get for Christmas?
+         :class-container: xmas-joke
+
+         A mobile bone.
+
+      .. dropdown:: What does a cat leave out for Santa?
+         :class-container: xmas-joke
+
+         Mice pies.
+
+      .. dropdown:: What does a cat want for Christmas?
+         :class-container: xmas-joke
+
+         A purr-sent.
+
+      .. dropdown:: What do you call a dog that works for Santa?
+         :class-container: xmas-joke
+
+         Santa's little yelper.
+
 ----
 
 Food and presents
@@ -722,6 +1190,71 @@ Food and presents
          :class-container: xmas-joke
 
          A stoc-king.
+
+      .. dropdown:: What did the wrapping paper say to the present?
+         :class-container: xmas-joke
+
+         "I've got you covered."
+
+      .. dropdown:: What did the stamp say to the Christmas card?
+         :class-container: xmas-joke
+
+         "Stick with me and we'll go places."
+
+      .. dropdown:: Why do mummies love Christmas?
+         :class-container: xmas-joke
+
+         Because of all the wrapping.
+
+      .. dropdown:: What did one Christmas cracker say to the other?
+         :class-container: xmas-joke
+
+         "My pop is bigger than your pop."
+
+      .. dropdown:: What did the gingerbread man put on his bed?
+         :class-container: xmas-joke
+
+         A cookie sheet.
+
+      .. dropdown:: What's the most common whine at Christmas lunch?
+         :class-container: xmas-joke
+
+         "Do I have to eat my Brussels sprouts?"
+
+      .. dropdown:: Why did the cranberries turn red?
+         :class-container: xmas-joke
+
+         Because they saw the turkey dressing.
+
+      .. dropdown:: Why did the gingerbread man go to school?
+         :class-container: xmas-joke
+
+         To become a smart cookie.
+
+      .. dropdown:: Why are Christmas presents so good at keeping secrets?
+         :class-container: xmas-joke
+
+         They're always under wraps.
+
+      .. dropdown:: What did the Christmas stocking say when it got a hole in it?
+         :class-container: xmas-joke
+
+         "Well, darn it!"
+
+      .. dropdown:: Why did the boy wrap himself up in Christmas paper?
+         :class-container: xmas-joke
+
+         He wanted to live in the present.
+
+      .. dropdown:: Why did the biscuit cry at Christmas?
+         :class-container: xmas-joke
+
+         Because its mother had been a wafer so long.
+
+      .. dropdown:: Why did the mince pie go to the dentist?
+         :class-container: xmas-joke
+
+         It needed a filling.
 
 ----
 
@@ -778,3 +1311,58 @@ Wordplay and riddles
          :class-container: xmas-joke
 
          A long jumper.
+
+      .. dropdown:: What's the best key to get at Christmas?
+         :class-container: xmas-joke
+
+         A tur-key.
+
+      .. dropdown:: If athletes get athlete's foot, what do astronauts get?
+         :class-container: xmas-joke
+
+         Missile-toe.
+
+      .. dropdown:: What do you call a letter that's been sent up the chimney?
+         :class-container: xmas-joke
+
+         Black mail.
+
+      .. dropdown:: What's green, covered in tinsel and goes "ribbit"?
+         :class-container: xmas-joke
+
+         A mistle-toad.
+
+      .. dropdown:: Why didn't the skeleton go to the Christmas party?
+         :class-container: xmas-joke
+
+         He had no body to go with.
+
+      .. dropdown:: What did the big candle say to the little candle?
+         :class-container: xmas-joke
+
+         "You're too young to go out."
+
+      .. dropdown:: What do teachers want most for Christmas?
+         :class-container: xmas-joke
+
+         Six weeks off.
+
+      .. dropdown:: What do you call a kid who doesn't believe in Santa?
+         :class-container: xmas-joke
+
+         A rebel without a Claus.
+
+      .. dropdown:: What did the ocean say to Santa?
+         :class-container: xmas-joke
+
+         Nothing – it just waved.
+
+      .. dropdown:: What did one plate say to the other at Christmas lunch?
+         :class-container: xmas-joke
+
+         "Lunch is on me."
+
+      .. dropdown:: What's red, white and blue at Christmas?
+         :class-container: xmas-joke
+
+         A sad candy cane.
