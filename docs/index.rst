@@ -28,6 +28,7 @@ These docs provide details on sphinx extensions and how to use them. The extensi
 
     tools/noisemonitor.rst
     tools/christmas.rst
+    tools/christmas_jokes.rst
 
 
 
