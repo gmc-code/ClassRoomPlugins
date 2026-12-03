@@ -78,7 +78,22 @@ or press **Random joke** for a surprise.
      .xmas-fs-bar .xmas-btn.plain { color: #fff; }
      .xmas-fs-count { position: absolute; top: 2.5vh; right: 3vw; font-size: 1.1rem; opacity: .8; }
      .xmas-fs-hint { position: absolute; top: 2.5vh; left: 3vw; font-size: .95rem; opacity: .6; }
+     .xmas-star {
+       border: none; background: none; cursor: pointer; font-size: 1.35rem; line-height: 1;
+       padding: 0 .55rem 0 0; color: #b9b9b9; vertical-align: middle; flex: 0 0 auto;
+     }
+     .xmas-star:hover { color: #f5b700; transform: scale(1.15); }
+     .xmas-star.on { color: #f5b700; }
+     details.xmas-joke.xmas-fav { background: rgba(245,183,0,.08); }
+     .xmas-btn.xmas-toggle { background: transparent; color: inherit; border: 2px solid #f5b700; }
+     .xmas-btn.xmas-toggle.on { background: #f5b700; color: #3a2a00; }
+     .xmas-fs-bar .xmas-btn.xmas-toggle { color: #fff; }
+     .xmas-fs-bar .xmas-btn.xmas-toggle.on { color: #3a2a00; }
+     .xmas-fs-fav { position: absolute; top: 6vh; right: 3vw; font-size: 2.6rem; color: rgba(255,255,255,.5);
+       background: none; border: none; cursor: pointer; z-index: 2; }
+     .xmas-fs-fav.on { color: #ffd84d; }
      @media print {
+       .xmas-star { display: none; }
        .xmas-picker { display: none; }
        details.xmas-joke .sd-summary-content { display: block !important; }
      }
@@ -92,6 +107,7 @@ or press **Random joke** for a surprise.
        <button type="button" class="xmas-btn" id="xmas-random">🎁 Random joke</button>
        <button type="button" class="xmas-btn green" id="xmas-show">⭐ Show answer</button>
        <button type="button" class="xmas-btn gold" id="xmas-full">⛶ Full screen</button>
+       <button type="button" class="xmas-btn xmas-toggle" id="xmas-favonly" aria-pressed="false">★ Favourites only <span class="xmas-favn">(0)</span></button>
        <button type="button" class="xmas-btn plain" id="xmas-find">Find it below</button>
        <button type="button" class="xmas-btn plain" id="xmas-open">Open all</button>
        <button type="button" class="xmas-btn plain" id="xmas-close">Close all</button>
@@ -99,7 +115,8 @@ or press **Random joke** for a surprise.
    </div>
 
    <div class="xmas-fs" id="xmas-fs" role="dialog" aria-label="Christmas jokes full screen">
-     <div class="xmas-fs-hint">Space: answer / next joke &nbsp;·&nbsp; Esc: exit</div>
+     <div class="xmas-fs-hint">Space: answer / next joke &nbsp;·&nbsp; F: favourite &nbsp;·&nbsp; Esc: exit</div>
+     <button type="button" class="xmas-fs-fav" id="xmas-fs-fav" title="Add to favourites">☆</button>
      <div class="xmas-fs-count" id="xmas-fs-count"></div>
      <img class="xmas-fs-pic" id="xmas-fs-pic" alt="">
      <div class="xmas-fs-q" id="xmas-fs-q"></div>
@@ -107,6 +124,7 @@ or press **Random joke** for a surprise.
      <div class="xmas-fs-bar">
        <button type="button" class="xmas-btn green" id="xmas-fs-show">⭐ Show answer</button>
        <button type="button" class="xmas-btn" id="xmas-fs-next">🎁 Next joke</button>
+       <button type="button" class="xmas-btn xmas-toggle" id="xmas-fs-favonly" aria-pressed="false">★ Favourites only</button>
        <button type="button" class="xmas-btn plain" id="xmas-fs-exit">✕ Exit</button>
      </div>
    </div>
@@ -125,8 +143,62 @@ or press **Random joke** for a surprise.
        var c = d.querySelector(".sd-summary-content");
        return textOf(c || d.lastElementChild);
      }
+     var KEY = "xmasJokesFavourites", favs = {}, favOnly = false;
+     try { (JSON.parse(localStorage.getItem(KEY) || "[]") || []).forEach(function (k) { favs[k] = true; }); } catch (e) {}
+     try { favOnly = localStorage.getItem(KEY + "Only") === "1"; } catch (e) {}
+     function saveFavs() {
+       try { localStorage.setItem(KEY, JSON.stringify(Object.keys(favs))); } catch (e) {}
+     }
+     function isFav(d) { return !!favs[question(d)]; }
+     function favList() { return jokes.filter(isFav); }
+     function pool() { return favOnly ? favList() : jokes; }
+
+     jokes.forEach(function (d) {
+       var sum = d.querySelector("summary");
+       var star = document.createElement("button");
+       star.type = "button"; star.className = "xmas-star";
+       star.addEventListener("click", function (e) {
+         e.preventDefault(); e.stopPropagation(); toggleFav(d);
+       });
+       var txt = sum.querySelector(".sd-summary-text");
+       sum.insertBefore(star, txt || sum.firstChild);
+       d._star = star;
+     });
+     function paintStars() {
+       var n = 0;
+       jokes.forEach(function (d) {
+         var on = isFav(d); if (on) { n++; }
+         d._star.classList.toggle("on", on);
+         d._star.textContent = on ? "★" : "☆";
+         d._star.title = on ? "Remove from favourites" : "Add to favourites";
+         d._star.setAttribute("aria-label", d._star.title);
+         d.classList.toggle("xmas-fav", on);
+       });
+       Array.prototype.forEach.call(document.querySelectorAll(".xmas-favn"), function (s) { s.textContent = "(" + n + ")"; });
+       ["xmas-favonly", "xmas-fs-favonly"].forEach(function (id) {
+         var b = document.getElementById(id);
+         if (b) { b.classList.toggle("on", favOnly); b.setAttribute("aria-pressed", favOnly ? "true" : "false"); }
+       });
+       var fb = document.getElementById("xmas-fs-fav");
+       if (fb) {
+         var on2 = current && isFav(current);
+         fb.classList.toggle("on", !!on2); fb.textContent = on2 ? "★" : "☆";
+         fb.title = on2 ? "Remove from favourites" : "Add to favourites";
+       }
+     }
+     function toggleFav(d) {
+       var k = question(d);
+       if (favs[k]) { delete favs[k]; } else { favs[k] = true; }
+       saveFavs(); paintStars();
+     }
+     function setFavOnly(on) {
+       favOnly = on;
+       try { localStorage.setItem(KEY + "Only", on ? "1" : "0"); } catch (e) {}
+       queue = []; told = 0; paintStars(); nextJoke();
+     }
+
      function shuffle() {
-       queue = jokes.slice();
+       queue = pool().slice();
        for (var i = queue.length - 1; i > 0; i--) {
          var j = Math.floor(Math.random() * (i + 1)); var t = queue[i]; queue[i] = queue[j]; queue[j] = t;
        }
@@ -144,16 +216,27 @@ or press **Random joke** for a surprise.
        return img ? img : null;
      }
      function nextJoke() {
+       var p = pool();
+       if (!p.length) {
+         current = null;
+         q.textContent = "No favourites yet – click the ☆ next to a joke to add it.";
+         a.textContent = ""; a.classList.remove("shown"); count.textContent = "";
+         fsQ.textContent = q.textContent; fsA.textContent = ""; fsA.classList.remove("shown");
+         fsCount.textContent = ""; fsPic.style.display = "none"; paintStars();
+         return;
+       }
+       queue = queue.filter(function (d) { return p.indexOf(d) !== -1; });
        if (!queue.length) { shuffle(); told = 0; }
        current = queue.pop(); told += 1;
        q.textContent = question(current);
        a.textContent = answer(current);
        a.classList.remove("shown");
-       count.textContent = "Joke " + told + " of " + jokes.length;
+       count.textContent = "Joke " + told + " of " + p.length + (favOnly ? " favourites" : "");
        fsQ.textContent = q.textContent; fsA.textContent = a.textContent;
        fsA.classList.remove("shown"); fsCount.textContent = count.textContent;
        var img = picFor(current);
        if (img) { fsPic.src = img.src; fsPic.alt = img.alt; fsPic.style.display = ""; } else { fsPic.style.display = "none"; }
+       paintStars();
      }
      function reveal(el) { el.classList.remove("shown"); void el.offsetWidth; el.classList.add("shown"); }
      function openFs() {
@@ -173,16 +256,21 @@ or press **Random joke** for a surprise.
      document.getElementById("xmas-fs-next").addEventListener("click", nextJoke);
      document.getElementById("xmas-fs-show").addEventListener("click", function () { reveal(fsA); reveal(a); });
      document.getElementById("xmas-fs-exit").addEventListener("click", closeFs);
+     document.getElementById("xmas-favonly").addEventListener("click", function () { setFavOnly(!favOnly); });
+     document.getElementById("xmas-fs-favonly").addEventListener("click", function () { setFavOnly(!favOnly); });
+     document.getElementById("xmas-fs-fav").addEventListener("click", function () { if (current) { toggleFav(current); } });
+     paintStars();
      document.addEventListener("keydown", function (e) {
        if (!fs.classList.contains("open")) { return; }
        if (e.key === " " || e.key === "Enter") {
          e.preventDefault();
          if (fsA.classList.contains("shown")) { nextJoke(); } else { reveal(fsA); reveal(a); }
        } else if (e.key === "ArrowRight" || e.key === "n" || e.key === "N") { nextJoke(); }
+       else if ((e.key === "f" || e.key === "F") && current) { toggleFav(current); }
        else if (e.key === "Escape") { closeFs(); }
      });
      document.getElementById("xmas-show").addEventListener("click", function () {
-       if (current) { a.classList.remove("shown"); void a.offsetWidth; a.classList.add("shown"); }
+       if (current) { reveal(a); }
      });
      document.getElementById("xmas-find").addEventListener("click", function () {
        if (!current) { return; }
@@ -320,10 +408,10 @@ Santa
 
          Santa's burps.
 
-      .. dropdown:: What do you call it when Santa takes a break from delivering presents?
+      .. dropdown:: How does Santa's sleigh go so fast?
          :class-container: xmas-joke
 
-         Santa pause.
+         It has lots of ho-ho-horsepower.
 
       .. dropdown:: What do you call it when Kris Kringle claps his hands?
          :class-container: xmas-joke
@@ -390,10 +478,10 @@ Santa
 
          Santa stuck in a lift.
 
-      .. dropdown:: What does Santa do on his days off?
+      .. dropdown:: What did Santa say when he couldn't find his reindeer?
          :class-container: xmas-joke
 
-         Nothing – he's Claus-ed.
+         "Oh, deer!"
 
       .. dropdown:: What's Santa's favourite subject at school?
          :class-container: xmas-joke
@@ -692,10 +780,10 @@ Reindeer
 
          Dancer, of course.
 
-      .. dropdown:: Which reindeer has the neatest hair?
+      .. dropdown:: Why is Rudolph terrible at hide-and-seek?
          :class-container: xmas-joke
 
-         Comb-et.
+         His nose always gives him away.
 
       .. dropdown:: What do you call a reindeer ghost?
          :class-container: xmas-joke
