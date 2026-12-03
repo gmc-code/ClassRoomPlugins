@@ -7,6 +7,7 @@ Christmas jokes
    :width: 100%
    :class: xmas-banner
 
+
 200 Christmas jokes to share with the class. Click a joke to reveal the punchline,
 or press **Random joke** for a surprise.
 
