@@ -771,11 +771,6 @@ Reindeer
 
          Nothing, reindeer can't talk.
 
-      .. dropdown:: What's the difference between Santa's reindeer and a knight?
-         :class-container: xmas-joke
-
-         One slays the dragon, and the other's draggin' the sleigh.
-
       .. dropdown:: How does Rudolph know when Christmas is coming?
          :class-container: xmas-joke
 
@@ -1384,6 +1379,77 @@ Food and presents
          :class-container: xmas-joke
 
          It needed a filling.
+
+----
+
+What's the difference?
+----------------------
+
+.. grid:: 1 1 12 12
+   :gutter: 3
+   :class-container: xmas-section
+
+   .. grid-item::
+      :columns: 12 12 3 3
+      :class: xmas-pic
+
+      .. image:: christmas_jokes/present.svg
+         :alt: Wrapped present
+         :width: 170px
+         :align: center
+
+   .. grid-item::
+      :columns: 12 12 9 9
+
+      .. dropdown:: What's the difference between Santa's reindeer and a knight?
+         :class-container: xmas-joke
+
+         One slays the dragon, and the other's draggin' the sleigh.
+
+      .. dropdown:: What's the difference between a sailor and a Boxing Day shopper?
+         :class-container: xmas-joke
+
+         One goes to sea to sail, and the other goes to the sales to see.
+
+      .. dropdown:: What's the difference between a Boxing Day boxer and someone with a Christmas cold?
+         :class-container: xmas-joke
+
+         One knows his blows, and the other blows his nose.
+
+      .. dropdown:: What's the difference between a hungry kid on Christmas morning and Uncle at Christmas lunch?
+         :class-container: xmas-joke
+
+         One longs to eat, and the other eats too long.
+
+      .. dropdown:: What's the difference between Santa and a dentist?
+         :class-container: xmas-joke
+
+         One fills stockings, and the other stocks fillings.
+
+      .. dropdown:: What's the difference between a busy elf and a lazy elf?
+         :class-container: xmas-joke
+
+         One works on the toys, and the other toys with the work.
+
+      .. dropdown:: What's the difference between an elf and a rapper?
+         :class-container: xmas-joke
+
+         One wraps the presents, and the other presents the raps.
+
+      .. dropdown:: What's the difference between a Christmas tree and an elf?
+         :class-container: xmas-joke
+
+         One is green and covered in lights, and the other is light and covered in green.
+
+      .. dropdown:: What's the difference between a gingerbread man and a baker's product?
+         :class-container: xmas-joke
+
+         One is a man made of bread, and the other is bread made by a man.
+
+      .. dropdown:: What's the difference between snow and a learner skier?
+         :class-container: xmas-joke
+
+         Snow falls on the skier, and the skier falls in the snow.
 
 ----
 
