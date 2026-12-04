@@ -8,9 +8,6 @@ Christmas jokes
    :class: xmas-banner
 
 
-200 Christmas jokes to share with the class. Click a joke to reveal the punchline,
-or press **Random joke** for a surprise.
-
 .. raw:: html
 
    <style>
@@ -22,8 +19,8 @@ or press **Random joke** for a surprise.
        background: repeating-linear-gradient(135deg, rgba(212,42,42,.06) 0 14px, rgba(46,139,71,.06) 14px 28px);
        text-align: center;
      }
-     .xmas-picker-q { font-size: 1.6rem; font-weight: 700; line-height: 1.3; min-height: 2.2em; }
-     .xmas-picker-a { font-size: 1.45rem; color: #2e8b47; font-weight: 700; min-height: 1.6em; margin-top: .5rem; visibility: hidden; }
+     .xmas-picker-q { font-size: clamp(1.6rem, 3vw, 2.4rem); font-weight: 800; line-height: 1.25; min-height: 2.5em; display: flex; align-items: center; justify-content: center; }
+     .xmas-picker-a { font-size: clamp(1.5rem, 2.8vw, 2.2rem); color: #2e8b47; font-weight: 800; line-height: 1.25; min-height: 1.4em; margin-top: .6rem; visibility: hidden; }
      .xmas-picker-a.shown { visibility: visible; animation: xmas-pop .35s ease-out; }
      .xmas-picker-count { font-size: .85rem; opacity: .7; margin-top: .3rem; }
      .xmas-btns { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: center; margin-top: 1rem; }
@@ -42,7 +39,7 @@ or press **Random joke** for a surprise.
      details.xmas-joke .sd-summary-content p { font-size: 1.15rem; font-weight: 700; color: #2e8b47; }
      details.xmas-joke.xmas-flash { animation: xmas-flash 1.6s ease-out; }
      @keyframes xmas-flash { 0%, 40% { box-shadow: 0 0 0 4px #f5b700; } 100% { box-shadow: 0 0 0 0 transparent; } }
-     .xmas-btn.gold { background: #f5b700; color: #3a2a00; }
+     .xmas-btn.gold { background: #2f6fd0; color: #fff; }
      .xmas-fs {
        position: fixed; inset: 0; z-index: 9999; display: none;
        flex-direction: column; align-items: center; justify-content: center;
@@ -90,8 +87,29 @@ or press **Random joke** for a surprise.
      .xmas-btn.xmas-toggle.on { background: #f5b700; color: #3a2a00; }
      .xmas-fs-bar .xmas-btn.xmas-toggle { color: #fff; }
      .xmas-fs-bar .xmas-btn.xmas-toggle.on { color: #3a2a00; }
+     .xmas-btn.xmas-fav-btn { background: transparent; color: #b38600; border: 2px solid #f5b700; }
+     .xmas-btn.xmas-fav-btn.on { background: #f5b700; color: #3a2a00; }
+     .xmas-btn:disabled { opacity: .45; cursor: default; filter: none; }
+     .xmas-btns .xmas-btn { font-size: .86rem; padding: .38rem .7rem; }
      .xmas-fs-bar .xmas-btn.xmas-fs-fav { background: transparent; color: #ffd84d; border: 2px solid #ffd84d; }
      .xmas-fs-bar .xmas-btn.xmas-fs-fav.on { background: #ffd84d; color: #3a2a00; }
+     .xmas-picker { position: relative; overflow: hidden; }
+     .xmas-picker > *:not(.xmas-scene) { position: relative; z-index: 1; }
+     .xmas-scene { position: absolute; bottom: 0; pointer-events: none; z-index: 0; line-height: 0; }
+     .xmas-scene svg { width: 100%; height: auto; display: block; }
+     .xmas-picker .xmas-scene { width: 118px; }
+     .xmas-picker .xmas-scene-l { left: 4px; }
+     .xmas-picker .xmas-scene-r { right: 4px; }
+     .xmas-picker .xmas-btns { padding: 0 100px; gap: .4rem; }
+     @media (max-width: 860px) {
+       .xmas-picker .xmas-scene { display: none; }
+       .xmas-picker .xmas-btns { padding: 0; }
+     }
+     .xmas-fs .xmas-scene { width: min(18vw, 40vh); bottom: 0; z-index: 1; }
+     .xmas-fs .xmas-scene-l { left: 1vw; }
+     .xmas-fs .xmas-scene-r { right: 1vw; }
+     .xmas-fs .xmas-fs-bar { z-index: 3; }
+     .xmas-fs .xmas-fs-q, .xmas-fs .xmas-fs-a { max-width: 58vw; z-index: 2; }
      @media print {
        .xmas-star { display: none; }
        .xmas-picker { display: none; }
@@ -100,12 +118,15 @@ or press **Random joke** for a surprise.
    </style>
 
    <div class="xmas-picker" id="xmas-picker">
+     <div class="xmas-scene xmas-scene-l"><svg class="xmas-scene-svg" viewBox="0 0 340 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Decorated Christmas tree, presents and a snowman"><ellipse cx="170" cy="286" rx="165" ry="14" fill="#fff" opacity=".95"/><rect x="108" y="244" width="24" height="30" fill="#8b5a2b"/><path d="M120,40 L160,112 Q120,126 80,112 Z" fill="#2e8b47"/><path d="M120,40 L160,112 Q140.0,122 120,124 Z" fill="#1b5e30" opacity=".35"/><path d="M80,112 Q120,126 160,112" fill="none" stroke="#fff" stroke-width="4" opacity=".85" stroke-linecap="round"/><path d="M120,78 L180,170 Q120,184 60,170 Z" fill="#2e8b47"/><path d="M120,78 L180,170 Q150.0,180 120,182 Z" fill="#1b5e30" opacity=".35"/><path d="M60,170 Q120,184 180,170" fill="none" stroke="#fff" stroke-width="4" opacity=".85" stroke-linecap="round"/><path d="M120,118 L200,214 Q120,228 40,214 Z" fill="#2e8b47"/><path d="M120,118 L200,214 Q160.0,224 120,226 Z" fill="#1b5e30" opacity=".35"/><path d="M40,214 Q120,228 200,214" fill="none" stroke="#fff" stroke-width="4" opacity=".85" stroke-linecap="round"/><path d="M120,160 L220,256 Q120,270 20,256 Z" fill="#2e8b47"/><path d="M120,160 L220,256 Q170.0,266 120,268 Z" fill="#1b5e30" opacity=".35"/><path d="M20,256 Q120,270 220,256" fill="none" stroke="#fff" stroke-width="4" opacity=".85" stroke-linecap="round"/><path d="M92,96 Q120,104 150,88" fill="none" stroke="#f5b700" stroke-width="3.5" stroke-dasharray="1 6" stroke-linecap="round"/><path d="M76,140 Q120,152 166,128" fill="none" stroke="#f5b700" stroke-width="3.5" stroke-dasharray="1 6" stroke-linecap="round"/><path d="M60,184 Q120,198 182,170" fill="none" stroke="#f5b700" stroke-width="3.5" stroke-dasharray="1 6" stroke-linecap="round"/><path d="M44,228 Q120,244 196,214" fill="none" stroke="#f5b700" stroke-width="3.5" stroke-dasharray="1 6" stroke-linecap="round"/><circle cx="108" cy="82" r="7" fill="#d42a2a"/><circle cx="106" cy="80" r="2" fill="#fff" opacity=".8"/><circle cx="134" cy="100" r="7" fill="#f5b700"/><circle cx="132" cy="98" r="2" fill="#fff" opacity=".8"/><circle cx="98" cy="124" r="7" fill="#3d7bd9"/><circle cx="96" cy="122" r="2" fill="#fff" opacity=".8"/><circle cx="146" cy="140" r="7" fill="#c04fd1"/><circle cx="144" cy="138" r="2" fill="#fff" opacity=".8"/><circle cx="116" cy="150" r="7" fill="#d42a2a"/><circle cx="114" cy="148" r="2" fill="#fff" opacity=".8"/><circle cx="84" cy="170" r="7" fill="#3d7bd9"/><circle cx="82" cy="168" r="2" fill="#fff" opacity=".8"/><circle cx="156" cy="182" r="7" fill="#f5b700"/><circle cx="154" cy="180" r="2" fill="#fff" opacity=".8"/><circle cx="124" cy="194" r="7" fill="#d42a2a"/><circle cx="122" cy="192" r="2" fill="#fff" opacity=".8"/><circle cx="70" cy="214" r="7" fill="#c04fd1"/><circle cx="68" cy="212" r="2" fill="#fff" opacity=".8"/><circle cx="104" cy="226" r="7" fill="#f5b700"/><circle cx="102" cy="224" r="2" fill="#fff" opacity=".8"/><circle cx="170" cy="222" r="7" fill="#3d7bd9"/><circle cx="168" cy="220" r="2" fill="#fff" opacity=".8"/><circle cx="140" cy="240" r="7" fill="#d42a2a"/><circle cx="138" cy="238" r="2" fill="#fff" opacity=".8"/><circle cx="120" cy="64" r="3" fill="#fff3a0"/><circle cx="120" cy="64" r="7" fill="#fff3a0" opacity=".35"/><circle cx="100" cy="108" r="3" fill="#ffb3d9"/><circle cx="100" cy="108" r="7" fill="#ffb3d9" opacity=".35"/><circle cx="140" cy="116" r="3" fill="#a8e6ff"/><circle cx="140" cy="116" r="7" fill="#a8e6ff" opacity=".35"/><circle cx="90" cy="156" r="3" fill="#fff3a0"/><circle cx="90" cy="156" r="7" fill="#fff3a0" opacity=".35"/><circle cx="152" cy="160" r="3" fill="#ffb3d9"/><circle cx="152" cy="160" r="7" fill="#ffb3d9" opacity=".35"/><circle cx="76" cy="200" r="3" fill="#a8e6ff"/><circle cx="76" cy="200" r="7" fill="#a8e6ff" opacity=".35"/><circle cx="164" cy="204" r="3" fill="#fff3a0"/><circle cx="164" cy="204" r="7" fill="#fff3a0" opacity=".35"/><circle cx="60" cy="246" r="3" fill="#ffb3d9"/><circle cx="60" cy="246" r="7" fill="#ffb3d9" opacity=".35"/><circle cx="180" cy="248" r="3" fill="#a8e6ff"/><circle cx="180" cy="248" r="7" fill="#a8e6ff" opacity=".35"/><path d="M120,10 L127,25 L143,27 L131,38 L134,54 L120,46 L106,54 L109,38 L97,27 L113,25 Z" fill="#f5b700" stroke="#d29a00" stroke-width="2" stroke-linejoin="round"/><circle cx="120" cy="34" r="22" fill="#fff3a0" opacity=".25"/><rect x="60" y="254" width="40" height="30" rx="3" fill="#d42a2a"/><rect x="76" y="254" width="8" height="30" fill="#f5b700"/><rect x="58" y="250" width="44" height="9" rx="2" fill="#a31b1b"/><path d="M80,250 q-14,-14 -18,-4 q2,6 18,4 q14,-14 18,-4 q-2,6 -18,4" fill="#f5b700"/><rect x="138" y="262" width="34" height="22" rx="3" fill="#3d7bd9"/><rect x="151" y="262" width="7" height="22" fill="#fff"/><rect x="174" y="268" width="24" height="16" rx="2" fill="#f5b700"/><rect x="183" y="268" width="6" height="16" fill="#2e8b47"/><line x1="240" y1="196" x2="212" y2="172" stroke="#8b5a2b" stroke-width="4" stroke-linecap="round"/><line x1="220" y1="179" x2="212" y2="164" stroke="#8b5a2b" stroke-width="3" stroke-linecap="round"/><line x1="284" y1="196" x2="310" y2="176" stroke="#8b5a2b" stroke-width="4" stroke-linecap="round"/><circle cx="262" cy="250" r="36" fill="#fff" stroke="#cfe0ee" stroke-width="3"/><circle cx="262" cy="196" r="27" fill="#fff" stroke="#cfe0ee" stroke-width="3"/><circle cx="262" cy="150" r="22" fill="#fff" stroke="#cfe0ee" stroke-width="3"/><circle cx="262" cy="186" r="3.5" fill="#333"/><circle cx="262" cy="200" r="3.5" fill="#333"/><circle cx="262" cy="214" r="3.5" fill="#333"/><circle cx="262" cy="240" r="3.5" fill="#333"/><circle cx="262" cy="258" r="3.5" fill="#333"/><rect x="238" y="166" width="48" height="10" rx="5" fill="#d42a2a"/><rect x="268" y="170" width="10" height="28" rx="3" fill="#d42a2a" transform="rotate(12 273 170)"/><circle cx="254" cy="145" r="3" fill="#333"/><circle cx="270" cy="145" r="3" fill="#333"/><path d="M262,151 L240,155 L262,157 Z" fill="#f28c28"/><path d="M252,160 q10,7 20,0" stroke="#333" stroke-width="2.5" fill="none" stroke-linecap="round"/><rect x="240" y="126" width="44" height="7" rx="3" fill="#222"/><rect x="248" y="98" width="28" height="30" rx="2" fill="#222"/><rect x="248" y="118" width="28" height="6" fill="#d42a2a"/></svg></div>
+     <div class="xmas-scene xmas-scene-r"><svg class="xmas-scene-svg" viewBox="0 0 380 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A reindeer and two elves"><ellipse cx="190" cy="286" rx="170" ry="14" fill="#fff" opacity=".95"/><rect x="120" y="196" width="12" height="74" rx="5" fill="#7a4f2a"/><rect x="119" y="264" width="14" height="10" rx="3" fill="#3b2412"/><rect x="196" y="196" width="12" height="74" rx="5" fill="#7a4f2a"/><rect x="195" y="264" width="14" height="10" rx="3" fill="#3b2412"/><path d="M206,180 q22,-6 22,-24 q-8,6 -16,6" fill="#9c6b3f"/><path d="M220,160 q10,-4 12,-12 q2,10 -8,16 Z" fill="#fff"/><ellipse cx="170" cy="188" rx="64" ry="34" fill="#9c6b3f"/><ellipse cx="166" cy="204" rx="40" ry="14" fill="#c89b6d" opacity=".7"/><rect x="136" y="196" width="13" height="78" rx="5" fill="#9c6b3f"/><rect x="135" y="266" width="15" height="10" rx="3" fill="#3b2412"/><rect x="212" y="196" width="13" height="78" rx="5" fill="#9c6b3f"/><rect x="211" y="266" width="15" height="10" rx="3" fill="#3b2412"/><path d="M150,156 Q140,190 152,222" stroke="#d42a2a" stroke-width="10" fill="none"/><circle cx="146" cy="170" r="5" fill="#f5b700" stroke="#c99300" stroke-width="1.5"/><circle cx="144" cy="186" r="5" fill="#f5b700" stroke="#c99300" stroke-width="1.5"/><circle cx="146" cy="202" r="5" fill="#f5b700" stroke="#c99300" stroke-width="1.5"/><path d="M118,176 Q100,140 96,110 L122,104 Q128,140 148,168 Z" fill="#9c6b3f"/><ellipse cx="98" cy="100" rx="26" ry="20" fill="#9c6b3f" transform="rotate(-10 98 100)"/><ellipse cx="72" cy="110" rx="18" ry="12" fill="#c89b6d"/><circle cx="58" cy="108" r="9" fill="#e3242b"/><circle cx="55" cy="105" r="3" fill="#fff" opacity=".7"/><circle cx="58" cy="108" r="16" fill="#ff4d4d" opacity=".18"/><circle cx="94" cy="94" r="5.5" fill="#fff"/><circle cx="92.5" cy="95" r="3.2" fill="#2b1a10"/><circle cx="91.6" cy="93.8" r="1" fill="#fff"/><path d="M68,120 q8,6 16,2" stroke="#6b4423" stroke-width="2.5" fill="none" stroke-linecap="round"/><ellipse cx="118" cy="88" rx="13" ry="6" fill="#9c6b3f" transform="rotate(-30 118 88)"/><ellipse cx="119" cy="88" rx="7" ry="3" fill="#e8b98d" transform="rotate(-30 119 88)"/><g stroke="#6b4423" stroke-width="6" stroke-linecap="round" fill="none"><path d="M100,82 Q96,58 82,40 M92,62 Q78,62 70,54 M86,50 Q88,36 84,26"/><path d="M110,82 Q114,58 128,44 M118,62 Q132,60 138,50 M124,50 Q122,36 128,28"/></g><g transform="translate(268,282)"><rect x="-11" y="-34" width="8" height="30" fill="#fff"/><rect x="-11" y="-32" width="8" height="5" fill="#d42a2a"/><rect x="-11" y="-22" width="8" height="5" fill="#d42a2a"/><rect x="-11" y="-12" width="8" height="5" fill="#d42a2a"/><rect x="3" y="-34" width="8" height="30" fill="#fff"/><rect x="3" y="-32" width="8" height="5" fill="#d42a2a"/><rect x="3" y="-22" width="8" height="5" fill="#d42a2a"/><rect x="3" y="-12" width="8" height="5" fill="#d42a2a"/><path d="M-13,-4 h12 q2,6 -4,6 h-12 q-6,0 -6,-6 q-2,-4 2,-6 Z" fill="#1b5e30"/><path d="M1,-4 h12 q8,-2 10,-8 q2,8 -6,14 h-14 Z" fill="#1b5e30"/><path d="M-14,-74 L14,-74 L22,-32 L-22,-32 Z" fill="#2e8b47"/><path d="M-22,-32 l5.5,6 l5.5,-6 l5.5,6 l5.5,-6 l5.5,6 l5.5,-6 l5.5,6 l5.5,-6 Z" fill="#2e8b47"/><rect x="-19" y="-50" width="38" height="7" fill="#3b2412"/><rect x="-5" y="-51" width="10" height="9" fill="none" stroke="#f5b700" stroke-width="2.5"/><path d="M-12,-70 Q-24,-58 -16,-46" stroke="#2e8b47" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M12,-70 Q24,-58 16,-46" stroke="#2e8b47" stroke-width="9" fill="none" stroke-linecap="round"/><rect x="-18" y="-58" width="36" height="26" rx="3" fill="#d42a2a"/><rect x="-3" y="-58" width="6" height="26" fill="#f5b700"/><path d="M0,-58 q-10,-10 -13,-3 q2,5 13,3 q10,-10 13,-3 q-2,5 -13,3" fill="#f5b700"/><circle cx="-18" cy="-44" r="5" fill="#f7cba6"/><circle cx="18" cy="-44" r="5" fill="#f7cba6"/><path d="M-16,-76 l5,8 l5,-8 l5,8 l5,-8 l5,8 l5,-8 l5,8 Z" fill="#f5b700"/><path d="M-15,-92 L-28,-102 L-14,-86 Z" fill="#f7cba6"/><path d="M15,-92 L28,-102 L14,-86 Z" fill="#f7cba6"/><circle cx="0" cy="-90" r="16" fill="#f7cba6"/><circle cx="-6" cy="-91" r="2.4" fill="#3b2a20"/><circle cx="6" cy="-91" r="2.4" fill="#3b2a20"/><circle cx="-10" cy="-84" r="3.5" fill="#f3958a" opacity=".6"/><circle cx="10" cy="-84" r="3.5" fill="#f3958a" opacity=".6"/><path d="M-6,-83 q6,6 12,0" stroke="#a5452f" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M-17,-98 Q-6,-140 18,-136 Q30,-134 32,-122 L26,-120 Q22,-128 14,-126 Q20,-112 17,-98 Z" fill="#d42a2a"/><circle cx="30" cy="-117" r="5.5" fill="#f5b700"/><rect x="-19" y="-102" width="38" height="8" rx="4" fill="#2e8b47"/></g><g transform="translate(330,282) scale(-1,1)"><rect x="-11" y="-34" width="8" height="30" fill="#fff"/><rect x="-11" y="-32" width="8" height="5" fill="#d42a2a"/><rect x="-11" y="-22" width="8" height="5" fill="#d42a2a"/><rect x="-11" y="-12" width="8" height="5" fill="#d42a2a"/><rect x="3" y="-34" width="8" height="30" fill="#fff"/><rect x="3" y="-32" width="8" height="5" fill="#d42a2a"/><rect x="3" y="-22" width="8" height="5" fill="#d42a2a"/><rect x="3" y="-12" width="8" height="5" fill="#d42a2a"/><path d="M-13,-4 h12 q2,6 -4,6 h-12 q-6,0 -6,-6 q-2,-4 2,-6 Z" fill="#a31b1b"/><path d="M1,-4 h12 q8,-2 10,-8 q2,8 -6,14 h-14 Z" fill="#a31b1b"/><path d="M-14,-74 L14,-74 L22,-32 L-22,-32 Z" fill="#d42a2a"/><path d="M-22,-32 l5.5,6 l5.5,-6 l5.5,6 l5.5,-6 l5.5,6 l5.5,-6 l5.5,6 l5.5,-6 Z" fill="#d42a2a"/><rect x="-19" y="-50" width="38" height="7" fill="#3b2412"/><rect x="-5" y="-51" width="10" height="9" fill="none" stroke="#f5b700" stroke-width="2.5"/><path d="M-12,-70 Q-26,-60 -30,-80" stroke="#d42a2a" stroke-width="9" fill="none" stroke-linecap="round"/><circle cx="-31" cy="-84" r="5.5" fill="#f7cba6"/><path d="M12,-70 Q24,-56 20,-44" stroke="#d42a2a" stroke-width="9" fill="none" stroke-linecap="round"/><circle cx="20" cy="-41" r="5" fill="#f7cba6"/><path d="M-16,-76 l5,8 l5,-8 l5,8 l5,-8 l5,8 l5,-8 l5,8 Z" fill="#f5b700"/><path d="M-15,-92 L-28,-102 L-14,-86 Z" fill="#f7cba6"/><path d="M15,-92 L28,-102 L14,-86 Z" fill="#f7cba6"/><circle cx="0" cy="-90" r="16" fill="#f7cba6"/><circle cx="-6" cy="-91" r="2.4" fill="#3b2a20"/><circle cx="6" cy="-91" r="2.4" fill="#3b2a20"/><circle cx="-10" cy="-84" r="3.5" fill="#f3958a" opacity=".6"/><circle cx="10" cy="-84" r="3.5" fill="#f3958a" opacity=".6"/><path d="M-6,-83 q6,6 12,0" stroke="#a5452f" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M-17,-98 Q-6,-140 18,-136 Q30,-134 32,-122 L26,-120 Q22,-128 14,-126 Q20,-112 17,-98 Z" fill="#2e8b47"/><circle cx="30" cy="-117" r="5.5" fill="#f5b700"/><rect x="-19" y="-102" width="38" height="8" rx="4" fill="#d42a2a"/></g></svg></div>
      <div class="xmas-picker-q" id="xmas-q">Press <b>Random joke</b> to pick a joke 🎄</div>
      <div class="xmas-picker-a" id="xmas-a"></div>
      <div class="xmas-picker-count" id="xmas-count"></div>
      <div class="xmas-btns">
        <button type="button" class="xmas-btn" id="xmas-random">🎁 Random joke</button>
        <button type="button" class="xmas-btn green" id="xmas-show">⭐ Show answer</button>
+       <button type="button" class="xmas-btn xmas-fav-btn" id="xmas-fav-cur" title="Add this joke to favourites" disabled>☆ Favourite</button>
        <button type="button" class="xmas-btn gold" id="xmas-full">⛶ Full screen</button>
        <button type="button" class="xmas-btn xmas-toggle" id="xmas-favonly" aria-pressed="false">★ Favourites only <span class="xmas-favn">(0)</span></button>
        <button type="button" class="xmas-btn plain" id="xmas-find">Find it below</button>
@@ -179,12 +200,14 @@ or press **Random joke** for a surprise.
          var b = document.getElementById(id);
          if (b) { b.classList.toggle("on", favOnly); b.setAttribute("aria-pressed", favOnly ? "true" : "false"); }
        });
-       var fb = document.getElementById("xmas-fs-fav");
-       if (fb) {
-         var on2 = current && isFav(current);
-         fb.classList.toggle("on", !!on2); fb.textContent = on2 ? "★ Favourite" : "☆ Favourite";
-         fb.title = on2 ? "Remove from favourites" : "Add to favourites";
-       }
+       ["xmas-fs-fav", "xmas-fav-cur"].forEach(function (id) {
+         var fb = document.getElementById(id);
+         if (!fb) { return; }
+         var on2 = !!(current && isFav(current));
+         fb.classList.toggle("on", on2); fb.textContent = on2 ? "★ Favourite" : "☆ Favourite";
+         fb.title = on2 ? "Remove this joke from favourites" : "Add this joke to favourites";
+         fb.disabled = !current;
+       });
      }
      function toggleFav(d) {
        var k = question(d);
@@ -209,6 +232,9 @@ or press **Random joke** for a surprise.
      var banner = document.querySelector("img.xmas-banner");
      if (banner) { fs.style.backgroundImage = "url('" + banner.src + "')"; }
      if (fs.parentNode !== document.body) { document.body.appendChild(fs); }
+     Array.prototype.forEach.call(document.querySelectorAll("#xmas-picker .xmas-scene"), function (sc) {
+       fs.insertBefore(sc.cloneNode(true), fs.firstChild);
+     });
 
      function picFor(d) {
        var sec = d.closest(".xmas-section");
@@ -259,6 +285,7 @@ or press **Random joke** for a surprise.
      document.getElementById("xmas-favonly").addEventListener("click", function () { setFavOnly(!favOnly); });
      document.getElementById("xmas-fs-favonly").addEventListener("click", function () { setFavOnly(!favOnly); });
      document.getElementById("xmas-fs-fav").addEventListener("click", function () { if (current) { toggleFav(current); } });
+     document.getElementById("xmas-fav-cur").addEventListener("click", function () { if (current) { toggleFav(current); } });
      paintStars();
      document.addEventListener("keydown", function (e) {
        if (!fs.classList.contains("open")) { return; }
