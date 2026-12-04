@@ -19,7 +19,7 @@ Christmas jokes
        background: repeating-linear-gradient(135deg, rgba(212,42,42,.06) 0 14px, rgba(46,139,71,.06) 14px 28px);
        text-align: center;
      }
-     .xmas-picker-q { font-size: clamp(1.6rem, 3vw, 2.4rem); font-weight: 800; line-height: 1.25; min-height: 2.5em; display: flex; align-items: center; justify-content: center; }
+     .xmas-picker-q { font-size: clamp(1.6rem, 3vw, 2.4rem); color: #c62828; font-weight: 800; line-height: 1.25; min-height: 2.5em; display: flex; align-items: center; justify-content: center; }
      .xmas-picker-a { font-size: clamp(1.5rem, 2.8vw, 2.2rem); color: #2e8b47; font-weight: 800; line-height: 1.25; min-height: 1.4em; margin-top: .6rem; visibility: hidden; }
      .xmas-picker-a.shown { visibility: visible; animation: xmas-pop .35s ease-out; }
      .xmas-picker-count { font-size: .85rem; opacity: .7; margin-top: .3rem; }
@@ -90,20 +90,25 @@ Christmas jokes
      .xmas-btn.xmas-fav-btn { background: transparent; color: #b38600; border: 2px solid #f5b700; }
      .xmas-btn.xmas-fav-btn.on { background: #f5b700; color: #3a2a00; }
      .xmas-btn:disabled { opacity: .45; cursor: default; filter: none; }
-     .xmas-btns .xmas-btn { font-size: .86rem; padding: .38rem .7rem; }
+     .xmas-picker .xmas-btns { display: grid; grid-template-columns: repeat(4, max-content); justify-content: center; }
+     .xmas-btns .xmas-btn { font-size: clamp(.72rem, 1.05vw, .84rem); padding: .38rem .65rem; white-space: nowrap; }
      .xmas-fs-bar .xmas-btn.xmas-fs-fav { background: transparent; color: #ffd84d; border: 2px solid #ffd84d; }
      .xmas-fs-bar .xmas-btn.xmas-fs-fav.on { background: #ffd84d; color: #3a2a00; }
      .xmas-picker { position: relative; overflow: hidden; }
      .xmas-picker > *:not(.xmas-scene) { position: relative; z-index: 1; }
      .xmas-scene { position: absolute; bottom: 0; pointer-events: none; z-index: 0; line-height: 0; }
      .xmas-scene svg { width: 100%; height: auto; display: block; }
-     .xmas-picker .xmas-scene { width: 118px; }
+     .xmas-picker .xmas-scene { width: 106px; }
      .xmas-picker .xmas-scene-l { left: 4px; }
      .xmas-picker .xmas-scene-r { right: 4px; }
-     .xmas-picker .xmas-btns { padding: 0 100px; gap: .4rem; }
-     @media (max-width: 860px) {
+     .xmas-picker .xmas-btns { padding: 0 92px; gap: .4rem; }
+     .xmas-picker { container-type: inline-size; }
+     @container (max-width: 700px) {
        .xmas-picker .xmas-scene { display: none; }
        .xmas-picker .xmas-btns { padding: 0; }
+     }
+     @container (max-width: 430px) {
+       .xmas-picker .xmas-btns { grid-template-columns: repeat(2, max-content); }
      }
      .xmas-fs .xmas-scene { width: min(18vw, 40vh); bottom: 0; z-index: 1; }
      .xmas-fs .xmas-scene-l { left: 1vw; }
@@ -1467,10 +1472,10 @@ Wordplay and riddles
 
          A rebel without a Claus.
 
-      .. dropdown:: What did the ocean say to Santa?
+      .. dropdown:: What did the calculator say to the student at Christmas?
          :class-container: xmas-joke
 
-         Nothing – it just waved.
+         "You can count on me."
 
       .. dropdown:: What did one plate say to the other at Christmas lunch?
          :class-container: xmas-joke
