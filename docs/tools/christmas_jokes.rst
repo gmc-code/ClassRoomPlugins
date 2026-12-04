@@ -43,7 +43,7 @@ Christmas jokes
      .xmas-fs {
        position: fixed; inset: 0; z-index: 9999; display: none;
        flex-direction: column; align-items: center; justify-content: center;
-       padding: 4vh 6vw; text-align: center; color: #fff; overflow: hidden;
+       padding: 3vh 4vw 20vh; text-align: center; color: #fff; overflow: hidden;
        background-color: #0b1d3a; background-size: cover; background-position: center bottom;
      }
      .xmas-fs.open { display: flex; }
@@ -64,10 +64,10 @@ Christmas jokes
      }
      @keyframes xmas-snow { from { transform: translateY(0); } to { transform: translateY(50%); } }
      .xmas-fs > * { position: relative; z-index: 1; }
-     .xmas-fs-pic { width: min(30vh, 34vw); height: auto; filter: drop-shadow(0 8px 18px rgba(0,0,0,.45)); margin-bottom: 2vh; }
-     .xmas-fs-q { font-size: clamp(2rem, 5.2vw, 5rem); font-weight: 800; line-height: 1.15; max-width: 90vw; text-shadow: 0 4px 12px rgba(0,0,0,.6); }
+     .xmas-fs-pic { width: min(26vh, 30vw); height: auto; filter: drop-shadow(0 8px 18px rgba(0,0,0,.45)); margin-bottom: 2vh; }
+     .xmas-fs-q { font-size: clamp(2rem, 5.2vw, 5rem); color: #ff4a4a; font-weight: 800; line-height: 1.15; max-width: 90vw; text-shadow: 0 4px 12px rgba(0,0,0,.6); }
      .xmas-fs-a {
-       font-size: clamp(2rem, 5.6vw, 5.5rem); font-weight: 800; line-height: 1.15; color: #ffd84d; margin-top: 3vh;
+       font-size: clamp(2rem, 5.6vw, 5.5rem); font-weight: 800; line-height: 1.15; color: #3fdc6e; margin-top: 3vh;
        min-height: 1.2em; max-width: 90vw; visibility: hidden; text-shadow: 0 4px 12px rgba(0,0,0,.6);
      }
      .xmas-fs-a.shown { visibility: visible; animation: xmas-pop .4s ease-out; }
@@ -114,7 +114,8 @@ Christmas jokes
      .xmas-fs .xmas-scene-l { left: 1vw; }
      .xmas-fs .xmas-scene-r { right: 1vw; }
      .xmas-fs .xmas-fs-bar { z-index: 3; }
-     .xmas-fs .xmas-fs-q, .xmas-fs .xmas-fs-a { max-width: 58vw; z-index: 2; }
+     .xmas-fs .xmas-fs-q, .xmas-fs .xmas-fs-a { max-width: 84vw; z-index: 2;
+       text-shadow: 0 0 2px #0b1d3a, 0 3px 0 rgba(0,0,0,.55), 0 6px 18px rgba(0,0,0,.7); }
      @media print {
        .xmas-star { display: none; }
        .xmas-picker { display: none; }
